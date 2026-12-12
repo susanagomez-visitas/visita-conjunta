@@ -234,7 +234,14 @@ h3{margin:0 0 10px;font-size:16px;color:var(--azul-t)}
 .tabla{width:100%;border-collapse:collapse;font-size:14px}
 .tabla th{background:var(--azul);color:#fff;text-align:start;padding:9px;white-space:nowrap}
 .tabla td{padding:8px 9px;border-bottom:1px solid var(--borde);vertical-align:top}
-.tabla td.n{text-align:end;font-variant-numeric:tabular-nums}
+.tabla td.n,.tabla th.n{text-align:end;font-variant-numeric:tabular-nums}
+/* las tres tablas de resumen comparten columnas: primera ancha, las cifras iguales */
+.tabla.grupo{table-layout:fixed;min-width:720px}
+.tabla.grupo th:first-child{width:24%}
+.tabla.grupo th,.tabla.grupo td{padding:10px 14px}
+.tabla.grupo th.n{white-space:normal;line-height:1.2}
+.tabla.grupo td:first-child{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabla.grupo tbody tr:nth-child(even) td{background:#f7f9fc}
 .ancha td{min-width:7em}.ancha td.txt{min-width:16em}
 .cms{display:grid;gap:10px}
 .cm{border-left:4px solid var(--rojo);padding:6px 12px;background:var(--pista);border-radius:0 10px 10px 0}
@@ -300,9 +307,9 @@ h3{margin:0 0 10px;font-size:16px;color:var(--azul-t)}
   </section>
 </div>
 
-<section><h3>Por ciudad</h3><div class="scroll"><table class="tabla" id="tCiudad"></table></div></section>
-<section><h3>Por representante</h3><div class="scroll"><table class="tabla" id="tRep"></table></div></section>
-<section><h3>Por zona</h3><div class="scroll"><table class="tabla" id="tZona"></table></div></section>
+<section><h3>Por ciudad</h3><div class="scroll"><table class="tabla grupo" id="tCiudad"></table></div></section>
+<section><h3>Por representante</h3><div class="scroll"><table class="tabla grupo" id="tRep"></table></div></section>
+<section><h3>Por zona</h3><div class="scroll"><table class="tabla grupo" id="tZona"></table></div></section>
 
 <div class="dos">
   <section><h3>Comentarios y compromisos recientes</h3><div class="cms" id="sCom"></div></section>
@@ -487,7 +494,7 @@ function barras(cont,filas,{porc=true,alerta}={}){
 function tablaGrupo(id,l,k,titulo){
   const g={};l.forEach(d=>{const v=k==="sede"?sedeDe(d):((d[k]||"").trim()||"Sin dato");(g[v]=g[v]||[]).push(d);});
   const f=Object.entries(g).sort((a,b)=>b[1].length-a[1].length);
-  $(id).innerHTML=f.length?`<thead><tr><th>${titulo}</th><th>Visitas</th><th>Clientes</th><th>Calificación</th><th>Cobertura</th><th>Activo</th><th>Exhibición</th><th>POP sin actualizar</th></tr></thead><tbody>`+
+  $(id).innerHTML=f.length?`<thead><tr><th>${titulo}</th><th class="n">Visitas</th><th class="n">Clientes</th><th class="n">Calificación</th><th class="n">Cobertura</th><th class="n">Activo</th><th class="n">Exhibición</th><th class="n">POP sin actualizar</th></tr></thead><tbody>`+
     f.map(([n,x])=>{const c=x.filter(d=>d.calif);return `<tr><td>${esc(n)}</td><td class="n">${x.length}</td><td class="n">${new Set(x.map(d=>sedeDe(d)+d.codigo)).size}</td><td class="n">${c.length?prom(c,d=>d.calif).toFixed(1):"–"}</td><td class="n">${pctTxt(prom(x,cobDe))}</td><td class="n">${pctTxt(prom(x,d=>+!!d.activo))}</td><td class="n">${pctTxt(prom(x,d=>+!!d.exhib))}</td><td class="n">${pctTxt(prom(x,d=>+(d.pop==="no")))}</td></tr>`}).join("")+"</tbody>"
     :`<tbody><tr><td class="vacio2">Sin visitas en este filtro.</td></tr></tbody>`;
 }
