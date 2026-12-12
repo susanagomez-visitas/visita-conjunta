@@ -136,7 +136,10 @@ button,.btn{min-height:44px;border:0;border-radius:999px;padding:0 22px;font-wei
     </fieldset>
 
     <fieldset><legend>Activo Postobón</legend>
-      <label class="check"><input type="checkbox" id="activo"> Tiene activo Postobón</label>
+      <div class="checks" role="radiogroup" aria-label="Tiene activo Postobón">
+        <label class="check"><input type="radio" name="activo" value="si"> Sí</label>
+        <label class="check"><input type="radio" name="activo" value="no"> No</label>
+      </div>
       <div class="fbox" data-box="activo" hidden></div>
     </fieldset>
 
@@ -389,7 +392,8 @@ const nFotos=d=>(d.fotos||[]).length+(d.fotosExhib||[]).length+(d.fotosPop||[]).
 const popVal=()=>document.querySelector("[name=pop]:checked")?.value||"";
 // pide foto solo cuando el material POP NO está actualizado
 const exhibVal=()=>document.querySelector("[name=exhib]:checked")?.value||"";
-const conFoto={activo:()=>$("activo").checked,exhib:()=>exhibVal()==="si",pop:()=>popVal()==="no"};
+const activoVal=()=>document.querySelector("[name=activo]:checked")?.value||"";
+const conFoto={activo:()=>!!activoVal(),exhib:()=>!!exhibVal(),pop:()=>!!popVal()};
 
 const aviso=(t,ok)=>{$("msg").style.color=ok?"var(--azul-t)":"var(--rojo)";$("msg").textContent=t;clearTimeout(aviso.t);aviso.t=setTimeout(()=>$("msg").textContent="",3500)};
 
@@ -403,7 +407,7 @@ pintarEstrellas();
 for(const k of ["activo","exhib","pop"]){
   const box=document.querySelector(`[data-box=${k}]`);
   box.innerHTML=`<label class="btn rojo" for="f_${k}" style="color:#fff;margin:0">Tomar foto</label><input type="file" id="f_${k}" accept="image/*" capture="environment" multiple><p class="nota fnota">Una o varias fotos. Se suben al guardar.</p><div class="fotos" id="fotos_${k}"></div>`;
-  document.querySelectorAll(k==="activo"?"#activo":"[name="+k+"]").forEach(x=>x.addEventListener("change",()=>box.hidden=!conFoto[k]()));
+  document.querySelectorAll("[name="+k+"]").forEach(x=>x.addEventListener("change",()=>box.hidden=!conFoto[k]()));
   $("f_"+k).addEventListener("change",async e=>{for(const f of e.target.files){if(!f.type.startsWith("image/"))continue;const b=await comprimir(f);F[k].n.push({blob:b,url:URL.createObjectURL(b)});}e.target.value="";pintarFotos(k);});
   $("fotos_"+k).addEventListener("click",e=>{const g=e.target.dataset.qg,n=e.target.dataset.qn;
     if(g!==undefined)F[k].g.splice(+g,1);
@@ -611,7 +615,7 @@ $("form").addEventListener("submit",async e=>{
   const r={sede,fecha:$("fecha").value||hoy(),codigo:v("codigo"),nombre:(guiaLista||[]).find(c=>c.codigo===v("codigo"))?.nombre||"",zona:v("zona"),rep:v("rep"),fort:v("fort"),deb:v("deb"),
     portafolio:[...document.querySelectorAll("[data-p]:checked")].map(x=>x.dataset.p),
     wsp:$("wsp").checked,app:$("app").checked,canCom:v("canCom"),
-    activo:$("activo").checked,exhib:exhibVal()==="si",exhibResp:exhibVal(),pop:popVal(),coment:v("coment"),calif};
+    activo:activoVal()==="si",activoResp:activoVal(),exhib:exhibVal()==="si",exhibResp:exhibVal(),pop:popVal(),coment:v("coment"),calif};
   if(!r.codigo||!r.zona||!r.rep) return aviso("Completa código, zona y representante");
   const id=editando||nuevoId();
   const pend=Object.keys(F).reduce((s,k)=>s+(conFoto[k]()?F[k].n.length:0),0);
@@ -636,7 +640,7 @@ $("cuerpo").addEventListener("click",e=>{
     for(const k of ["codigo","zona","rep","fort","deb","canCom","coment"])$(k).value=d[k]||"";$("fecha").value=fechaDe(d);
     document.querySelectorAll("[data-p]").forEach(x=>x.checked=(d.portafolio||[]).includes(x.dataset.p));contarPort();
     $("wsp").checked=!!d.wsp;$("app").checked=!!d.app;calif=d.calif||0;pintarEstrellas();
-    $("activo").checked=!!d.activo;document.querySelectorAll("[name=exhib]").forEach(x=>x.checked=x.value===(d.exhibResp||(d.exhib?"si":"")));document.querySelectorAll("[name=pop]").forEach(x=>x.checked=x.value===d.pop);
+    document.querySelectorAll("[name=activo]").forEach(x=>x.checked=x.value===(d.activoResp||(d.activo?"si":"")));document.querySelectorAll("[name=exhib]").forEach(x=>x.checked=x.value===(d.exhibResp||(d.exhib?"si":"")));document.querySelectorAll("[name=pop]").forEach(x=>x.checked=x.value===d.pop);
     for(const [k,f] of [["activo","fotos"],["exhib","fotosExhib"],["pop","fotosPop"]]){document.querySelector(`[data-box=${k}]`).hidden=!conFoto[k]();F[k].g=[...(d[f]||[])];pintarFotos(k);}
     editando=ed;$("guardar").textContent="Actualizar";$("tit").textContent="Editar visita conjunta";$("cancelar").hidden=false;
     window.scrollTo({top:0,behavior:"smooth"});$("codigo").focus();}
