@@ -19,6 +19,18 @@ button,input,textarea{font:inherit}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div id="acceso" hidden style="position:fixed;inset:0;z-index:50;background:#fff;display:grid;place-items:center;padding:20px">
+  <form id="fAcceso" style="width:min(380px,100%);border:1px solid #e3e7ee;border-radius:18px;overflow:hidden;box-shadow:0 8px 30px rgba(0,30,90,.12)">
+    <div style="background:#E30613;color:#fff;padding:22px 22px 18px;border-bottom:8px solid #003DA5"><h1 style="margin:0;font-size:30px;line-height:1.1">Visita conjunta</h1><p style="margin:6px 0 0">Ingresa la clave del equipo</p></div>
+    <div style="padding:22px">
+      <label for="clave" style="display:block;font-weight:700;color:#003DA5;margin-bottom:6px">Clave</label>
+      <input id="clave" type="password" autocomplete="current-password" required style="width:100%;min-height:48px;padding:10px 12px;border:2px solid #d6dbe4;border-radius:10px;font-size:16px">
+      <button id="bAcceso" type="submit" style="margin-top:14px;width:100%;min-height:48px;border:0;border-radius:999px;background:#E30613;color:#fff;font-weight:700;font-size:16px;cursor:pointer">Entrar</button>
+      <p id="eAcceso" role="alert" style="color:#E30613;font-weight:600;min-height:1.4em;margin:10px 0 0"></p>
+      <p style="color:#5b6270;font-size:14px;margin:4px 0 0">Solo la escribes una vez en este dispositivo.</p>
+    </div>
+  </form>
+</div>
 <style>
 header{background:var(--rojo);color:#fff;position:relative;overflow:hidden;padding:28px 20px 34px}
 header::before{content:"";position:absolute;right:-80px;top:-90px;width:280px;height:280px;border-radius:50%;background:var(--azul)}
@@ -46,6 +58,7 @@ header p{margin:8px 0 0;font-weight:500}
     <button type="button" data-sede="Buenaventura" aria-pressed="false">Buenaventura</button>
   </div></div>
   <span id="estado">Conectando…</span>
+  <button type="button" onclick="salir()" style="margin-top:8px;background:transparent;border:2px solid #fff;color:#fff;border-radius:999px;min-height:36px;padding:0 14px;font-weight:700;cursor:pointer">Cerrar sesión</button>
 </div></header>
 
 <style>
@@ -344,7 +357,26 @@ const assets={upload:async blob=>{
   const{error}=await sb.storage.from("fotos").upload(id,blob,{contentType:blob.type||"image/jpeg"});
   if(error)throw error;return{id};}};
 window.fotoPublica=id=>sb.storage.from("fotos").getPublicUrl(id).data.publicUrl;
-window.claude={use:n=>Promise.resolve(n==="db"?db:n==="assets"?assets:null)};
+// Supabase solo entrega datos a usuarios con sesión; la clave es la contraseña de la cuenta compartida del equipo
+const EQUIPO="equipo@visita-conjunta.app";
+const sesion=new Promise(listo=>{
+  sb.auth.getSession().then(({data})=>{
+    if(data.session)return listo();
+    window.esperandoClave=true;
+    const mostrar=()=>{document.getElementById("acceso").hidden=false;document.getElementById("clave").focus();};
+    document.readyState==="loading"?document.addEventListener("DOMContentLoaded",mostrar):mostrar();
+    document.addEventListener("submit",async e=>{
+      if(e.target.id!=="fAcceso")return;e.preventDefault();
+      const b=document.getElementById("bAcceso"),m=document.getElementById("eAcceso");b.disabled=true;m.textContent="";
+      const{error}=await sb.auth.signInWithPassword({email:EQUIPO,password:document.getElementById("clave").value});
+      b.disabled=false;
+      if(error){m.textContent=/invalid/i.test(error.message)?"Clave incorrecta.":"No se pudo entrar: "+error.message;return;}
+      window.esperandoClave=false;document.getElementById("acceso").hidden=true;listo();
+    });
+  });
+});
+window.salir=async()=>{await sb.auth.signOut();location.reload();};
+window.claude={use:n=>sesion.then(()=>n==="db"?db:n==="assets"?assets:null)};
 }
 </script>
 <script>
@@ -654,7 +686,7 @@ function ponerSede(s){
 document.querySelectorAll("[data-sede]").forEach(b=>b.onclick=()=>ponerSede(b.dataset.sede));
 
 const est=(t,c)=>{$("estado").textContent=t;$("estado").style.color=c||"var(--azul)"};
-const timer=setTimeout(()=>est("Sin conexión con la base de datos","#E30613"),10000);
+const timer=setTimeout(function t(){if(window.esperandoClave)return setTimeout(t,10000);est("Sin conexión con la base de datos","#E30613");},10000);
 claude.use("assets").then(a=>{assets=a;if(!a)document.querySelectorAll(".fnota").forEach(n=>n.textContent="Tu acceso no permite subir fotos; pide permiso a quien administra la página.");}).catch(()=>{});
 claude.use("db").then(d=>{
   if(!d){clearTimeout(timer);est("Inicia sesión para ver y guardar clientes","#E30613");$("cuerpo").innerHTML=`<tr><td colspan="10" class="vacio">Necesitas iniciar sesión.</td></tr>`;return;}
