@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visita conjunta</title>
+<meta name="claude:search" content="Formulario de visita conjunta a clientes con pestaña de estadísticas en línea y compartido. Se elige la ciudad, Zarzal o Buenaventura, y se registra código de cliente, zona, representante de ventas, fortalezas y debilidades, portafolio infaltable, canales digitales, activo, exhibiciones y material POP con fotos, comentarios y compromisos y una calificación. La pestaña de estadísticas filtra por ciudad, fechas, zona y representante, con cobertura de portafolio, calificación, tablas y fotos. Diseño rojo, azul y blanco, parecido a un CRM o checklist de ventas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--rojo:#E30613;--azul:#003DA5;--bg:#fff;--card:#fff;--ink:#1a1a1a;--suave:#5b6270;--borde:#d6dbe4;--azul-t:#003DA5;--pista:#eef1f6}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--suave)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+header{background:var(--rojo);color:#fff;position:relative;overflow:hidden;padding:28px 20px 34px}
+header::before{content:"";position:absolute;right:-80px;top:-90px;width:280px;height:280px;border-radius:50%;background:var(--azul)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--azul)}
+header>div{position:relative;max-width:1100px;margin:auto}
+header h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:800}
+header p{margin:8px 0 0;font-weight:500}
+.sedes{display:inline-flex;margin-top:6px;background:#fff;border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.sedes button{background:transparent;color:var(--azul);min-height:40px}
+.sedes button[aria-pressed=true]{background:var(--azul);color:#fff}
+.tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.tabs a{color:#fff;text-decoration:none;font-weight:700;padding:8px 16px;border-radius:999px;border:2px solid #fff;min-height:44px;display:inline-flex;align-items:center}
+.tabs a[aria-current=page]{background:#fff;color:var(--rojo)}
+.tabs a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.lblc{display:block;margin-top:14px;font-size:14px;font-weight:700}
+#estado{display:block;width:max-content;max-width:100%;margin-top:10px;background:#fff;color:var(--azul);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+</style>
+<header><div>
+  <h1>Visita conjunta</h1>
+  <p>Visita, portafolio y activos por cliente</p>
+  <nav class="tabs"><a href="#encuesta" id="tabEnc">Visita conjunta</a><a href="#estadisticas" id="tabEst">Estadísticas</a></nav>
+  <div id="selSede"><span class="lblc">Ciudad</span>
+  <div class="sedes" role="group" aria-label="Ciudad">
+    <button type="button" data-sede="Zarzal" aria-pressed="true">Zarzal</button>
+    <button type="button" data-sede="Buenaventura" aria-pressed="false">Buenaventura</button>
+  </div></div>
+  <span id="estado">Conectando…</span>
+</div></header>
+
+<style>
+main{max-width:1100px;margin:22px auto;padding:0 16px;display:grid;gap:20px}
+section{background:#fff;border-radius:16px;padding:20px;border:1px solid #e3e7ee;box-shadow:0 2px 10px rgba(0,30,90,.06)}
+h2{margin:0 0 14px;font-size:20px;color:var(--azul-t);border-left:6px solid var(--rojo);padding-left:10px}
+fieldset{border:0;border-top:2px solid var(--borde);margin:18px 0 0;padding:14px 0 0}
+legend{font-weight:800;color:var(--rojo);padding-right:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:4px;color:var(--azul-t)}
+input,textarea{width:100%;min-height:44px;padding:10px 12px;border:2px solid var(--borde);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.check:focus-within,.btn:focus-within{outline:3px solid var(--rojo);outline-offset:2px}
+.acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+button,.btn{min-height:44px;border:0;border-radius:999px;padding:0 22px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.rojo{background:var(--rojo);color:#fff}.azul{background:var(--azul);color:#fff}
+.linea{background:transparent;color:var(--azul-t);border:2px solid currentColor}
+.mini{min-height:36px;padding:0 14px;font-size:14px}
+#msg{font-size:14px;font-weight:600;color:var(--rojo)}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.check{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:2px solid var(--borde);border-radius:12px;cursor:pointer;color:var(--ink);font-size:15px;font-weight:600;margin:0}
+.check:has(input:checked){border-color:var(--rojo);background:#fff0f1}
+.check input[type=radio]{accent-color:var(--rojo)}
+.check input{width:20px;min-height:20px;height:20px;accent-color:var(--rojo);margin:0}
+.desp{border:2px solid var(--borde);border-radius:12px;margin-bottom:8px}
+.desp[open]{border-color:var(--azul)}
+.desp summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;padding:8px 14px;font-weight:700;color:var(--azul-t)}
+.desp summary::-webkit-details-marker{display:none}
+.desp summary::after{content:"▾";margin-left:auto;font-size:18px;transition:transform .2s}
+.desp[open] summary::after{transform:rotate(180deg)}
+.desp summary:focus-visible{outline:3px solid var(--rojo);outline-offset:2px;border-radius:10px}
+.desp em{font-style:normal;font-size:13px;background:var(--pista);color:var(--suave);border-radius:999px;padding:2px 10px}
+.desp em.ok{background:var(--rojo);color:#fff}
+.desp .checks{padding:0 14px 14px}
+.fbox{margin-top:12px;padding:14px;border:2px dashed var(--rojo);border-radius:12px}
+.fbox input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.fotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fotos figure{margin:0;position:relative;width:96px;height:96px}
+.fotos img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+.fotos button{position:absolute;top:4px;right:4px;min-height:28px;width:28px;padding:0;background:rgba(0,0,0,.7);color:#fff;font-size:16px}
+.nota{font-size:14px;color:var(--suave);margin:8px 0 0}
+.estrellas{display:flex;gap:4px}
+.estrellas button{min-height:48px;width:48px;padding:0;background:transparent;font-size:34px;color:var(--borde);line-height:1}
+.estrellas button.on{color:#F5A400}
+</style>
+<main id="vEnc">
+<section>
+  <h2><span id="tit">Nueva visita conjunta</span> · <span class="nsede">Zarzal</span></h2>
+  <form id="form" autocomplete="off">
+    <div class="grid">
+      <div><label for="fecha">Fecha de la visita</label><input type="date" id="fecha" required></div>
+      <div><label for="codigo">Código de cliente</label><input id="codigo" required placeholder="Ej: CL-00123"></div>
+      <div><label for="zona">Zona</label><input id="zona" required placeholder="Ej: Norte"></div>
+      <div><label for="rep">Representante de ventas</label><input id="rep" required placeholder="Nombre"></div>
+    </div>
+
+    <fieldset><legend>Fortalezas y debilidades</legend>
+      <div class="grid">
+        <div><label for="fort">Fortalezas</label><textarea id="fort" rows="3"></textarea></div>
+        <div><label for="deb">Debilidades</label><textarea id="deb" rows="3"></textarea></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>Portafolio infaltable</legend>
+      <p class="nota" style="margin:0 0 10px">Abre cada categoría y marca lo que el cliente tiene.</p>
+      <div id="portafolio"></div>
+    </fieldset>
+
+    <fieldset><legend>Canales digitales</legend>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="wsp"> Usa WhatsApp</label>
+        <label class="check"><input type="checkbox" id="app"> Usa la App</label>
+      </div>
+      <div style="margin-top:10px"><label for="canCom">Comentario sobre canales digitales</label><input id="canCom"></div>
+    </fieldset>
+
+    <fieldset><legend>Activo Postobón</legend>
+      <label class="check"><input type="checkbox" id="activo"> Tiene activo Postobón</label>
+      <div class="fbox" data-box="activo" hidden></div>
+    </fieldset>
+
+    <fieldset><legend>Exhibiciones adicionales</legend>
+      <div class="checks" role="radiogroup" aria-label="Tiene exhibiciones adicionales">
+        <label class="check"><input type="radio" name="exhib" value="si"> Sí</label>
+        <label class="check"><input type="radio" name="exhib" value="no"> No</label>
+      </div>
+      <div class="fbox" data-box="exhib" hidden></div>
+    </fieldset>
+
+    <fieldset><legend>Material POP o publicitario</legend>
+      <div class="checks" role="radiogroup" aria-label="Material POP actualizado">
+        <label class="check"><input type="radio" name="pop" value="si"> Actualizado</label>
+        <label class="check"><input type="radio" name="pop" value="no"> No actualizado</label>
+      </div>
+      <div class="fbox" data-box="pop" hidden></div>
+    </fieldset>
+
+    <fieldset><legend>Comentarios y compromisos</legend>
+      <textarea id="coment" rows="3" aria-label="Comentarios y compromisos" placeholder="Qué se habló y qué quedó comprometido"></textarea>
+    </fieldset>
+
+    <fieldset><legend>Calificación</legend>
+      <div class="estrellas" id="estrellas" role="group" aria-label="Calificación de 1 a 5"></div>
+    </fieldset>
+
+    <div class="acc">
+      <button class="rojo" id="guardar" type="submit" disabled>Guardar</button>
+      <button class="linea" id="cancelar" type="button" hidden>Cancelar edición</button>
+      <span id="msg" role="status"></span>
+    </div>
+  </form>
+</section>
+
+
+<style>
+.barra{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.barra input{flex:1 1 220px}
+table{width:100%;border-collapse:collapse}
+th{background:var(--azul);color:#fff;text-align:start;padding:10px}
+td{padding:10px;border-bottom:1px solid var(--borde)}
+.vacio{text-align:center;color:var(--suave);padding:24px}
+.cont{font-size:14px;color:var(--suave);margin-top:10px}
+.si{color:var(--rojo);font-weight:700}
+dialog{border:0;border-radius:16px;padding:22px;background:var(--card);color:var(--ink);width:min(620px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog dl{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:6px 12px;margin:0}
+dialog dt{font-weight:700;color:var(--azul-t)}dialog dd{margin:0;white-space:pre-wrap}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:6px}
+.galeria img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+</style>
+<section>
+  <h2>Visitas conjuntas de <span class="nsede">Zarzal</span></h2>
+  <div class="barra">
+    <input id="buscar" placeholder="Buscar por código, zona, representante o comentario" aria-label="Buscar">
+    <button class="azul" id="copiar" type="button">Copiar para Excel</button>
+  </div>
+  <table class="stack">
+    <thead><tr><th>Fecha</th><th>Código</th><th>Zona</th><th>Representante</th><th>Portafolio</th><th>Activo</th><th>Exhibición</th><th>POP</th><th>Calificación</th><th>Acciones</th></tr></thead>
+    <tbody id="cuerpo"><tr><td colspan="10" class="vacio">Cargando clientes…</td></tr></tbody>
+  </table>
+  <div class="cont" id="cont"></div>
+</section>
+</main>
+<style>
+#vEst h2{margin-bottom:6px}
+.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+select{width:100%;min-height:44px;padding:8px 10px;border:2px solid var(--borde);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px}
+select:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.presets button[aria-pressed=true]{background:var(--azul);color:#fff;border-color:var(--azul)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:#fff;border-radius:14px;padding:16px;border:1px solid #e3e7ee;box-shadow:0 2px 10px rgba(0,30,90,.06);border-top:5px solid var(--rojo)}
+.kpi:nth-child(even){border-top-color:var(--azul)}
+.kpi b{display:block;font-size:clamp(28px,5vw,38px);line-height:1.1;color:var(--ink);font-weight:800}
+.kpi span{font-size:14px;color:var(--suave);font-weight:600}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+h3{margin:0 0 10px;font-size:16px;color:var(--azul-t)}
+.fila{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;margin-bottom:7px}
+.fila .pista{background:var(--pista);border-radius:999px;height:16px;overflow:hidden}
+.fila .pista i{display:block;height:100%;background:var(--azul);border-radius:999px}
+.fila.alerta .pista i{background:var(--rojo)}
+.fila b{text-align:end}
+.fila span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gtit{font-size:13px;font-weight:800;color:var(--rojo);margin:10px 0 4px}
+.scroll{overflow-x:auto}
+.tabla{width:100%;border-collapse:collapse;font-size:14px}
+.tabla th{background:var(--azul);color:#fff;text-align:start;padding:9px;white-space:nowrap}
+.tabla td{padding:8px 9px;border-bottom:1px solid var(--borde);vertical-align:top}
+.tabla td.n{text-align:end;font-variant-numeric:tabular-nums}
+.ancha td{min-width:7em}.ancha td.txt{min-width:16em}
+.cms{display:grid;gap:10px}
+.cm{border-left:4px solid var(--rojo);padding:6px 12px;background:var(--pista);border-radius:0 10px 10px 0}
+.cm small{display:block;color:var(--suave);font-weight:600}
+.cm p{margin:4px 0 0;white-space:pre-wrap}
+.galeria2{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.galeria2 a{text-decoration:none;color:var(--ink);font-size:13px}
+.galeria2 img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;margin-bottom:4px}
+.vacio2{color:var(--suave);font-size:14px;margin:0}
+</style>
+<main id="vEst" hidden>
+<section>
+  <h2>Estadísticas</h2>
+  <p class="nota" style="margin:0 0 14px">Todo lo guardado en las visitas conjuntas, filtrado como quieras. Se actualiza solo cuando alguien guarda.</p>
+  <div class="filtros">
+    <div><label for="eCiudad">Ciudad</label><select id="eCiudad"><option value="">Todas</option><option>Zarzal</option><option>Buenaventura</option></select></div>
+    <div><label for="eDesde">Desde</label><input type="date" id="eDesde"></div>
+    <div><label for="eHasta">Hasta</label><input type="date" id="eHasta"></div>
+    <div><label for="eZona">Zona</label><select id="eZona"></select></div>
+    <div><label for="eRep">Representante</label><select id="eRep"></select></div>
+  </div>
+  <div class="presets" id="presets">
+    <button type="button" class="linea mini" data-pre="mes">Este mes</button>
+    <button type="button" class="linea mini" data-pre="ant">Mes pasado</button>
+    <button type="button" class="linea mini" data-pre="90">Últimos 90 días</button>
+    <button type="button" class="linea mini" data-pre="todo">Todo</button>
+  </div>
+</section>
+
+<div class="kpis">
+  <div class="kpi"><b id="sEnc">0</b><span>visitas conjuntas</span></div>
+  <div class="kpi"><b id="sCli">0</b><span>clientes visitados</span></div>
+  <div class="kpi"><b id="sCal">–</b><span>calificación promedio</span></div>
+  <div class="kpi"><b id="sCob">–</b><span>cobertura de portafolio</span></div>
+  <div class="kpi"><b id="sAct">–</b><span>con activo Postobón</span></div>
+  <div class="kpi"><b id="sExh">–</b><span>con exhibición adicional</span></div>
+  <div class="kpi"><b id="sPop">–</b><span>POP sin actualizar</span></div>
+  <div class="kpi"><b id="sFot">0</b><span>fotos</span></div>
+</div>
+
+<style>
+.graficas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.graficas .ancho{grid-column:1/-1}
+.lienzo{position:relative;height:260px}
+.ancho .lienzo{height:300px}
+.sinG{color:var(--suave);font-size:14px;display:grid;place-items:center;height:100%;text-align:center}
+</style>
+<div class="graficas">
+  <section class="ancho"><h3 id="serieTit">Visitas por día</h3><div class="lienzo"><canvas id="gSerie" role="img" aria-label="Visitas en el tiempo"></canvas></div></section>
+  <section><h3>Visitas por ciudad</h3><div class="lienzo"><canvas id="gCiudad" role="img" aria-label="Visitas por ciudad"></canvas></div></section>
+  <section><h3>Calificación</h3><div class="lienzo"><canvas id="gCalif" role="img" aria-label="Distribución de calificaciones"></canvas></div></section>
+  <section><h3>Canales digitales</h3><div class="lienzo"><canvas id="gCanal" role="img" aria-label="Uso de canales digitales"></canvas></div></section>
+  <section><h3>Material POP</h3><div class="lienzo"><canvas id="gPop" role="img" aria-label="Estado del material POP"></canvas></div></section>
+  <section class="ancho"><h3>Visitas por representante</h3><p class="nota" style="margin:-4px 0 8px">Al lado del nombre, su calificación promedio. Color de la barra: azul 4 o más, amarillo 3 a 3.9, rojo menos de 3, gris sin calificar.</p><div class="lienzo"><canvas id="gRep" role="img" aria-label="Visitas y calificación por representante"></canvas></div></section>
+  <section class="ancho"><h3 id="portTit">Cobertura del portafolio por categoría</h3><p class="nota" id="portNota" style="margin:-4px 0 8px">Toca una barra o una categoría para ver sus productos.</p>
+    <div class="acc" id="portBtns" style="margin:0 0 10px"></div><div class="lienzo" id="portLienzo"><canvas id="gPort" role="img" aria-label="Cobertura por categoría"></canvas></div></section>
+</div>
+
+<div class="dos">
+  <section><h3>Cobertura del portafolio infaltable</h3><p class="nota" style="margin:-4px 0 6px">Porcentaje de visitas donde el cliente tenía el producto. En rojo, menos de 50%.</p><div id="sPort"></div></section>
+  <section>
+    <h3>Activos y material</h3><div id="sMat"></div>
+  </section>
+</div>
+
+<section><h3>Por ciudad</h3><div class="scroll"><table class="tabla" id="tCiudad"></table></div></section>
+<section><h3>Por representante</h3><div class="scroll"><table class="tabla" id="tRep"></table></div></section>
+<section><h3>Por zona</h3><div class="scroll"><table class="tabla" id="tZona"></table></div></section>
+
+<div class="dos">
+  <section><h3>Comentarios y compromisos recientes</h3><div class="cms" id="sCom"></div></section>
+  <section><h3>Fotos recientes</h3><div class="galeria2" id="sFotos"></div></section>
+</div>
+
+<section>
+  <div class="acc" style="margin:0 0 12px;justify-content:space-between">
+    <h3 style="margin:0">Todas las visitas del filtro</h3>
+    <button class="azul" id="copiar2" type="button">Copiar para Excel</button>
+  </div>
+  <div class="scroll"><table class="tabla ancha" id="tTodo"></table></div>
+</section>
+</main>
+
+<dialog id="dlg">
+  <p id="dlgTxt" style="margin-top:0"></p>
+  <div class="acc"><button class="rojo" id="si">Borrar</button><button class="linea" id="no">Cancelar</button></div>
+</dialog>
+<dialog id="det">
+  <h2 id="detTit" style="font-size:18px"></h2>
+  <div id="detBody"></div>
+  <div class="acc"><button class="azul" id="detCerrar">Cerrar</button></div>
+</dialog>
+
+<script>window.__g={d:window.define,m:window.module,e:window.exports};window.define=window.module=window.exports=undefined;</script>
+<script src="../chart.umd.js"></script>
+<script>window.define=__g.d;window.module=__g.m;window.exports=__g.e;</script>
+<script src="../supabase.js"></script>
+<script>
+// Conexión a Supabase. La anon key es pública por diseño: la protección la dan las políticas RLS.
+{
+const SB_URL="https://yrfmmpbmajaalcvdxmqr.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlyZm1tcGJtYWphYWxjdmR4bXFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwOTQxOTMsImV4cCI6MjExMjY3MDE5M30.VTuq9Qw9YatSxF-ZHJjiIm4okOrduiDFbpAOcAVanK0";
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+// La copia en /pruebas/ usa su propia tabla y carpeta de fotos: nunca toca los datos reales
+const PRUEBAS=location.pathname.includes("/pruebas"),TABLA=PRUEBAS?"visitas_pruebas":"visitas",CARPETA=PRUEBAS?"pruebas/":"";
+if(PRUEBAS)document.addEventListener("DOMContentLoaded",()=>{document.title+=" (pruebas)";
+  document.querySelector("header h1").insertAdjacentHTML("afterend",'<p style="display:inline-block;background:#F5A400;color:#1a1a1a;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px">Página de pruebas · los datos no son reales</p>');});
+const filas=new Map();let avisar=null;
+const emitir=()=>avisar&&avisar({docs:[...filas].map(([id,data])=>({id,data:()=>data}))});
+const db={
+  doc:p=>{const id=p.split("/")[1];return{
+    set:async v=>{const{error}=await sb.from(TABLA).upsert({id,data:v});if(error)throw error;filas.set(id,v);emitir();},
+    delete:async()=>{const{error}=await sb.from(TABLA).delete().eq("id",id);if(error)throw error;filas.delete(id);emitir();}}},
+  collection:()=>({onSnapshot:async(cb,err)=>{
+    avisar=cb;
+    sb.channel(TABLA).on("postgres_changes",{event:"*",schema:"public",table:TABLA},pl=>{
+      if(pl.eventType==="DELETE")filas.delete(pl.old.id);else filas.set(pl.new.id,pl.new.data);emitir();}).subscribe();
+    // Supabase entrega máximo 1000 filas por consulta: se piden por páginas
+    for(let desde=0;;desde+=1000){
+      const{data,error}=await sb.from(TABLA).select("id,data").range(desde,desde+999);
+      if(error){err&&err(error);return;}
+      data.forEach(x=>filas.set(x.id,x.data));
+      if(data.length<1000)break;
+    }
+    emitir();
+  }})};
+const assets={upload:async blob=>{
+  const id=CARPETA+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+".jpg";
+  const{error}=await sb.storage.from("fotos").upload(id,blob,{contentType:blob.type||"image/jpeg"});
+  if(error)throw error;return{id};}};
+window.fotoPublica=id=>sb.storage.from("fotos").getPublicUrl(id).data.publicUrl;
+window.claude={use:n=>Promise.resolve(n==="db"?db:n==="assets"?assets:null)};
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PORT=[["Gaseosas",["2.5 L","1.75 L","1.25 L","350 ml","250 ml"]],["Jugos Hit",["500 ml","Litro"]],["Hidratantes",["Gatorade","Gatorlit","Squash"]],["Energizantes Speed Max",["310 ml","250 ml"]],["Aguas",["PET 600 ml","PET 300 ml","PET litro"]]];
+const PRODS=PORT.flatMap(([g,l])=>l.map(i=>g+" "+i));
+let db=null,assets=null,datos=[],editando=null,borrarId=null,sede="Zarzal",calif=0;
+const F={activo:{g:[],n:[]},exhib:{g:[],n:[]},pop:{g:[],n:[]}}; // g: ids subidos, n: {blob,url} pendientes
+const nuevoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const hoy=()=>{const h=new Date();return h.getFullYear()+"-"+String(h.getMonth()+1).padStart(2,"0")+"-"+String(h.getDate()).padStart(2,"0");};
+const fotoUrl=id=>window.fotoPublica(id);
+try{const s=localStorage.getItem("sede");if(s==="Buenaventura")sede=s;}catch(e){}
+// registros guardados antes de existir la ciudad cuentan como Zarzal
+const deSede=d=>(d.sede||"Zarzal")===sede;
+const creadoDe=d=>d.creado||d.actualizado||0;
+// fecha "AAAA-MM-DD" es local; registros viejos usan la fecha de creación
+const fechaDe=d=>d.fecha||(()=>{const t=new Date(creadoDe(d));return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");})();
+const nFotos=d=>(d.fotos||[]).length+(d.fotosExhib||[]).length+(d.fotosPop||[]).length;
+const popVal=()=>document.querySelector("[name=pop]:checked")?.value||"";
+// pide foto solo cuando el material POP NO está actualizado
+const exhibVal=()=>document.querySelector("[name=exhib]:checked")?.value||"";
+const conFoto={activo:()=>$("activo").checked,exhib:()=>exhibVal()==="si",pop:()=>popVal()==="no"};
+
+const aviso=(t,ok)=>{$("msg").style.color=ok?"var(--azul-t)":"var(--rojo)";$("msg").textContent=t;clearTimeout(aviso.t);aviso.t=setTimeout(()=>$("msg").textContent="",3500)};
+
+$("portafolio").innerHTML=PORT.map(([g,l])=>`<details class="desp"><summary><span>${g}</span><em data-cnt>0 de ${l.length}</em></summary><div class="checks">${l.map(i=>`<label class="check"><input type="checkbox" data-p="${esc(g+" "+i)}"> ${i}</label>`).join("")}</div></details>`).join("");
+const contarPort=()=>document.querySelectorAll(".desp").forEach(dt=>{const t=dt.querySelectorAll("[data-p]"),m=dt.querySelectorAll("[data-p]:checked").length;const e=dt.querySelector("[data-cnt]");e.textContent=`${m} de ${t.length}`;e.classList.toggle("ok",m>0);});
+$("portafolio").addEventListener("change",contarPort);
+const pintarEstrellas=()=>{$("estrellas").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-st="${n}" class="${n<=calif?"on":""}" aria-label="${n} de 5" aria-pressed="${n===calif}">★</button>`).join("");};
+$("estrellas").addEventListener("click",e=>{const n=+e.target.dataset.st;if(n){calif=calif===n?0:n;pintarEstrellas();}});
+pintarEstrellas();
+
+for(const k of ["activo","exhib","pop"]){
+  const box=document.querySelector(`[data-box=${k}]`);
+  box.innerHTML=`<label class="btn rojo" for="f_${k}" style="color:#fff;margin:0">Tomar foto</label><input type="file" id="f_${k}" accept="image/*" capture="environment" multiple><p class="nota fnota">Una o varias fotos. Se suben al guardar.</p><div class="fotos" id="fotos_${k}"></div>`;
+  document.querySelectorAll(k==="activo"?"#activo":"[name="+k+"]").forEach(x=>x.addEventListener("change",()=>box.hidden=!conFoto[k]()));
+  $("f_"+k).addEventListener("change",async e=>{for(const f of e.target.files){if(!f.type.startsWith("image/"))continue;const b=await comprimir(f);F[k].n.push({blob:b,url:URL.createObjectURL(b)});}e.target.value="";pintarFotos(k);});
+  $("fotos_"+k).addEventListener("click",e=>{const g=e.target.dataset.qg,n=e.target.dataset.qn;
+    if(g!==undefined)F[k].g.splice(+g,1);
+    if(n!==undefined){URL.revokeObjectURL(F[k].n[+n].url);F[k].n.splice(+n,1);}
+    pintarFotos(k);});
+}
+function pintarFotos(k){
+  $("fotos_"+k).innerHTML=F[k].g.map((id,i)=>`<figure><img src="${fotoUrl(id)}" alt="Foto ${i+1}"><button type="button" data-qg="${i}" aria-label="Quitar foto">×</button></figure>`)
+    .concat(F[k].n.map((f,i)=>`<figure><img src="${f.url}" alt="Foto nueva ${i+1}"><button type="button" data-qn="${i}" aria-label="Quitar foto">×</button></figure>`)).join("");
+}
+// reduce la foto a 1600px para que suba rápido con datos móviles
+async function comprimir(file){
+  try{const img=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.82));
+  }catch(e){return file;}
+}
+
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function pintar(){
+  const q=$("buscar").value.trim().toLowerCase();
+  const enSede=datos.filter(deSede);
+  const l=enSede.filter(d=>!q||[fechaDe(d),d.codigo,d.zona,d.rep,d.coment,d.fort,d.deb].join(" ").toLowerCase().includes(q));
+  $("cuerpo").innerHTML=l.length?l.map(d=>`<tr><td>${esc(fechaDe(d))}</td><td>${esc(d.codigo)}</td><td>${esc(d.zona)}</td><td>${esc(d.rep)}</td>
+    <td>${(d.portafolio||[]).length} de ${PRODS.length}</td>
+    <td>${d.activo?'<span class="si">Sí</span>':"No"}</td><td>${d.exhib?'<span class="si">Sí</span>':"No"}</td><td>${d.pop==="si"?"Actualizado":d.pop==="no"?'<span class="si">No actualizado</span>':"–"}</td>
+    <td>${d.calif?"★".repeat(d.calif):"–"}</td>
+    <td><button class="linea mini" data-ver="${esc(d.id)}">Ver</button> <button class="azul mini" data-ed="${esc(d.id)}">Editar</button> <button class="rojo mini" data-bo="${esc(d.id)}">Borrar</button></td></tr>`).join("")
+    :`<tr><td colspan="10" class="vacio">No hay visitas conjuntas${q?" que coincidan":" todavía"}.</td></tr>`;
+  $("cont").textContent=`${l.length} de ${enSede.length} visitas conjuntas en ${sede}`;
+  if(!$("vEst").hidden) stats();
+}
+
+// ---------- Estadísticas ----------
+const sedeDe=d=>d.sede||"Zarzal";
+const fmtF=f=>{const [a,m,d]=f.split("-");return `${d}/${m}/${a}`;};
+const iso=t=>t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+const prom=(l,f)=>l.length?l.reduce((s,d)=>s+f(d),0)/l.length:null;
+const cobDe=d=>(d.portafolio||[]).length/PRODS.length;
+const pctTxt=v=>v==null?"–":Math.round(v*100)+"%";
+let preset="mes";
+function ponerPreset(p){
+  preset=p;const h=new Date();let a,b=iso(h);
+  if(p==="mes")a=iso(new Date(h.getFullYear(),h.getMonth(),1));
+  if(p==="ant"){a=iso(new Date(h.getFullYear(),h.getMonth()-1,1));b=iso(new Date(h.getFullYear(),h.getMonth(),0));}
+  if(p==="90")a=iso(new Date(h.getFullYear(),h.getMonth(),h.getDate()-89));
+  if(p==="todo"){const fs=datos.map(fechaDe).sort();a=fs[0]||b;b=fs.at(-1)>b?fs.at(-1):b;}
+  $("eDesde").value=a;$("eHasta").value=b;
+  document.querySelectorAll("[data-pre]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.pre===p));
+  stats();
+}
+$("presets").addEventListener("click",e=>{if(e.target.dataset.pre)ponerPreset(e.target.dataset.pre);});
+["eDesde","eHasta"].forEach(id=>$(id).addEventListener("change",()=>{preset="";document.querySelectorAll("[data-pre]").forEach(x=>x.setAttribute("aria-pressed","false"));stats();}));
+["eCiudad","eZona","eRep"].forEach(id=>$(id).addEventListener("change",stats));
+
+function opciones(sel,vals){
+  const v=$(sel).value;
+  $(sel).innerHTML=`<option value="">Todas</option>`+vals.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+  $(sel).value=vals.includes(v)?v:"";
+}
+const unicos=(l,k)=>[...new Set(l.map(d=>(d[k]||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+function filtrar(){
+  const c=$("eCiudad").value,de=$("eDesde").value,ha=$("eHasta").value,z=$("eZona").value,rp=$("eRep").value;
+  return datos.filter(d=>(!c||sedeDe(d)===c)&&(!de||fechaDe(d)>=de)&&(!ha||fechaDe(d)<=ha)&&(!z||(d.zona||"").trim()===z)&&(!rp||(d.rep||"").trim()===rp));
+}
+function barras(cont,filas,{porc=true,alerta}={}){
+  const max=porc?100:Math.max(1,...filas.map(f=>f[1]));
+  $(cont).innerHTML=filas.length?filas.map(([k,v])=>`<div class="fila${alerta&&v<alerta?" alerta":""}"><span title="${esc(k)}">${esc(k)}</span><div class="pista"><i style="width:${v/max*100}%"></i></div><b>${v}${porc?"%":""}</b></div>`).join("")
+    :`<p class="vacio2">Sin visitas en este filtro.</p>`;
+}
+function tablaGrupo(id,l,k,titulo){
+  const g={};l.forEach(d=>{const v=k==="sede"?sedeDe(d):((d[k]||"").trim()||"Sin dato");(g[v]=g[v]||[]).push(d);});
+  const f=Object.entries(g).sort((a,b)=>b[1].length-a[1].length);
+  $(id).innerHTML=f.length?`<thead><tr><th>${titulo}</th><th>Visitas</th><th>Clientes</th><th>Calificación</th><th>Cobertura</th><th>Activo</th><th>Exhibición</th><th>POP sin actualizar</th></tr></thead><tbody>`+
+    f.map(([n,x])=>{const c=x.filter(d=>d.calif);return `<tr><td>${esc(n)}</td><td class="n">${x.length}</td><td class="n">${new Set(x.map(d=>sedeDe(d)+d.codigo)).size}</td><td class="n">${c.length?prom(c,d=>d.calif).toFixed(1):"–"}</td><td class="n">${pctTxt(prom(x,cobDe))}</td><td class="n">${pctTxt(prom(x,d=>+!!d.activo))}</td><td class="n">${pctTxt(prom(x,d=>+!!d.exhib))}</td><td class="n">${pctTxt(prom(x,d=>+(d.pop==="no")))}</td></tr>`}).join("")+"</tbody>"
+    :`<tbody><tr><td class="vacio2">Sin visitas en este filtro.</td></tr></tbody>`;
+}
+const C={rojo:"#E30613",azul:"#003DA5",amar:"#F5A400",gris:"#C3CAD6",azulc:"#6E9BF0",rojoc:"#F58A92",verde:"#2E9E5B"};
+const graf={};
+let chartEstado=window.Chart?"ok":"cargando";
+function cargarChart(){
+  if(window.Chart){chartEstado="ok";return;}
+  const d=window.define;window.define=undefined;
+  const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js";
+  sc.onload=()=>{window.define=d;chartEstado=window.Chart?"ok":"falla";if(!$("vEst").hidden)stats();};
+  sc.onerror=()=>{window.define=d;chartEstado="falla";if(!$("vEst").hidden)stats();};
+  document.head.appendChild(sc);
+}
+if(!window.Chart)cargarChart();
+function grafica(id,cfg){
+  const cv=$(id);if(!cv)return;
+  if(!window.Chart){if(!cv.parentElement.querySelector(".sinG"))cv.insertAdjacentHTML("afterend",'<div class="sinG" style="position:absolute;inset:0"></div>');
+    cv.parentElement.querySelector(".sinG").textContent=chartEstado==="falla"?"No se pudo cargar la gráfica. Recarga la página.":"Cargando gráfica…";return;}
+  cv.parentElement.querySelector(".sinG")?.remove();
+  graf[id]?.destroy();
+  const quieto=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,animation:quieto?false:{duration:500},
+    plugins:{legend:{position:"bottom",labels:{boxWidth:14,font:{family:"Montserrat",size:13},color:"#1a1a1a"}},tooltip:{titleFont:{family:"Montserrat"},bodyFont:{family:"Montserrat"}}}},cfg.options||{});
+  graf[id]=new Chart(cv,cfg);
+}
+const ejes=(extra={})=>({x:{grid:{display:false},ticks:{font:{family:"Montserrat"},color:"#5b6270"}},y:{beginAtZero:true,grid:{color:"#eef1f6"},ticks:{precision:0,font:{family:"Montserrat"},color:"#5b6270"}},...extra});
+const dona=(id,etq,vals,cols)=>{const t=vals.reduce((a,b)=>a+b,0);
+  grafica(id,{type:"doughnut",data:{labels:etq,datasets:[{data:t?vals:[1],backgroundColor:t?cols:[C.gris],borderColor:"#fff",borderWidth:3}]},
+    options:{cutout:"58%",plugins:{tooltip:{enabled:!!t,callbacks:{label:c=>` ${c.label}: ${c.raw} (${Math.round(c.raw/t*100)}%)`}},legend:{labels:{generateLabels:ch=>etq.map((e,i)=>({text:`${e}: ${vals[i]}`,fillStyle:cols[i],strokeStyle:cols[i],index:i}))}}}}});};
+function serie(l){
+  const de=$("eDesde").value||(l.map(fechaDe).sort()[0])||iso(new Date()),ha=$("eHasta").value||iso(new Date());
+  const dias=Math.round((new Date(ha+"T12:00")-new Date(de+"T12:00"))/864e5)+1;
+  const porMes=dias>62,cubos=[];
+  if(porMes){let t=new Date(de+"T12:00");t.setDate(1);while(iso(t).slice(0,7)<=ha.slice(0,7)){cubos.push(iso(t).slice(0,7));t.setMonth(t.getMonth()+1);}}
+  else for(let i=0;i<Math.max(dias,1);i++){const t=new Date(de+"T12:00");t.setDate(t.getDate()+i);cubos.push(iso(t));}
+  const por=(f)=>{const c={};l.filter(f).forEach(d=>{const k=porMes?fechaDe(d).slice(0,7):fechaDe(d);c[k]=(c[k]||0)+1;});return cubos.map(k=>c[k]||0);};
+  const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const etq=cubos.map(c=>porMes?MES[+c.slice(5,7)-1]+" "+c.slice(2,4):c.slice(8,10)+"/"+c.slice(5,7));
+  $("serieTit").textContent=porMes?"Visitas por mes":"Visitas por día";
+  const barra=(n,data,col)=>({label:n,data,backgroundColor:col,borderRadius:4,maxBarThickness:28});
+  const sc=ejes({x:{stacked:true,grid:{display:false},ticks:{maxTicksLimit:10,font:{family:"Montserrat"},color:"#5b6270"}}});sc.y.stacked=true;
+  grafica("gSerie",{type:"bar",data:{labels:etq,datasets:[barra("Zarzal",por(d=>sedeDe(d)==="Zarzal"),C.rojo),barra("Buenaventura",por(d=>sedeDe(d)==="Buenaventura"),C.azul)]},
+    options:{interaction:{mode:"index",intersect:false},scales:sc}});
+}
+let catSel=null,ultimaL=[];
+const COLCAT=[C.rojo,C.azul,C.amar,C.azulc,C.verde];
+function grafPort(){
+  const l=ultimaL,n=l.length,tiene=(d,k)=>(d.portafolio||[]).includes(k);
+  const ci=PORT.findIndex(p=>p[0]===catSel);
+  $("portBtns").innerHTML=(ci>=0?`<button type="button" class="azul mini" data-cat="">← Todas las categorías</button>`:"")+
+    PORT.map(([g],i)=>`<button type="button" class="linea mini" data-cat="${esc(g)}" aria-pressed="${g===catSel}" style="${g===catSel?`background:${COLCAT[i]};border-color:${COLCAT[i]};color:#fff`:""}">${esc(g.replace("Energizantes ",""))}</button>`).join("");
+  let etq,vals,cols;
+  if(ci<0){
+    etq=PORT.map(p=>p[0].replace("Energizantes ",""));
+    vals=PORT.map(([g,items])=>n?Math.round(prom(l,d=>items.filter(i=>tiene(d,g+" "+i)).length/items.length)*100):0);
+    cols=COLCAT;$("portTit").textContent="Cobertura del portafolio por categoría";$("portNota").textContent="Toca una barra o una categoría para ver sus productos.";
+  }else{
+    const [g,items]=PORT[ci];etq=items;vals=items.map(i=>pct(l.filter(d=>tiene(d,g+" "+i)).length,n));cols=items.map(()=>COLCAT[ci]);
+    $("portTit").textContent=g+": cobertura por producto";$("portNota").textContent=`Porcentaje de visitas donde el cliente tenía cada producto de ${g}.`;
+  }
+  $("portLienzo").style.height=Math.max(180,etq.length*48+50)+"px";
+  grafica("gPort",{type:"bar",data:{labels:etq,datasets:[{label:"Cobertura (%)",data:vals,backgroundColor:cols,borderRadius:6,maxBarThickness:34}]},
+    options:{indexAxis:"y",onClick:(e,els)=>{if(ci<0&&els[0]){catSel=PORT[els[0].index][0];setTimeout(grafPort);}},
+      onHover:(e,els)=>{e.native.target.style.cursor=ci<0&&els.length?"pointer":"default";},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.raw}%`+(ci<0?" · toca para ver productos":"")}}},
+      scales:{x:{min:0,max:100,grid:{color:"#eef1f6"},ticks:{callback:v=>v+"%",font:{family:"Montserrat"},color:"#5b6270"}},y:{grid:{display:false},ticks:{font:{family:"Montserrat",weight:"bold"},color:"#1a1a1a"}}}}});
+}
+function graficas(l){
+  serie(l);
+  dona("gCiudad",["Zarzal","Buenaventura"],["Zarzal","Buenaventura"].map(c=>l.filter(d=>sedeDe(d)===c).length),[C.rojo,C.azul]);
+  dona("gCalif",["5 ★","4 ★","3 ★","2 ★","1 ★","Sin calificar"],[5,4,3,2,1,0].map(k=>l.filter(d=>(d.calif||0)===k).length),[C.verde,C.azul,C.amar,C.rojoc,C.rojo,C.gris]);
+  dona("gCanal",["WhatsApp y App","Solo WhatsApp","Solo App","Ninguno"],[l.filter(d=>d.wsp&&d.app).length,l.filter(d=>d.wsp&&!d.app).length,l.filter(d=>!d.wsp&&d.app).length,l.filter(d=>!d.wsp&&!d.app).length],[C.azul,C.verde,C.azulc,C.gris]);
+  dona("gPop",["Actualizado","No actualizado","Sin respuesta"],[l.filter(d=>d.pop==="si").length,l.filter(d=>d.pop==="no").length,l.filter(d=>!d.pop).length],[C.azul,C.rojo,C.gris]);
+  const g={};l.forEach(d=>{const k=(d.rep||"").trim()||"Sin dato";(g[k]=g[k]||[]).push(d);});
+  const reps=Object.entries(g).sort((a,b)=>b[1].length-a[1].length).slice(0,15);
+  const calR=r=>{const c=r[1].filter(d=>d.calif);return c.length?prom(c,d=>d.calif).toFixed(1):null;};
+  $("gRep").parentElement.style.height=Math.max(140,reps.length*46+50)+"px";
+  grafica("gRep",{type:"bar",data:{labels:reps.map(r=>{const c=calR(r);return `${r[0]}  ·  ${c?"★ "+c:"sin calificar"}`;}),
+      datasets:[{label:"Visitas",data:reps.map(r=>r[1].length),backgroundColor:reps.map(r=>{const c=+calR(r);return !c?C.gris:c>=4?C.azul:c>=3?C.amar:C.rojo;}),borderRadius:6,maxBarThickness:30}]},
+    options:{indexAxis:"y",plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const r=reps[c.dataIndex],k=calR(r);return ` ${c.raw} visita${c.raw===1?"":"s"} · calificación ${k||"–"}`;}}}},
+      scales:{x:{beginAtZero:true,grid:{color:"#eef1f6"},ticks:{precision:0,font:{family:"Montserrat"},color:"#5b6270"},title:{display:true,text:"Visitas",color:"#5b6270",font:{family:"Montserrat"}}},
+        y:{grid:{display:false},ticks:{font:{family:"Montserrat",weight:"bold"},color:"#1a1a1a"}}}}});
+  ultimaL=l;grafPort();
+}
+function stats(){
+  opciones("eZona",unicos(datos,"zona"));opciones("eRep",unicos(datos,"rep"));
+  const l=filtrar(),n=l.length,cal=l.filter(d=>d.calif);
+  $("sEnc").textContent=n;
+  $("sCli").textContent=new Set(l.map(d=>sedeDe(d)+d.codigo)).size;
+  $("sCal").textContent=cal.length?prom(cal,d=>d.calif).toFixed(1)+" ★":"–";
+  $("sCob").textContent=pctTxt(prom(l,cobDe));
+  $("sAct").textContent=pctTxt(prom(l,d=>+!!d.activo));
+  $("sExh").textContent=pctTxt(prom(l,d=>+!!d.exhib));
+  $("sPop").textContent=pctTxt(prom(l,d=>+(d.pop==="no")));
+  $("sFot").textContent=l.reduce((s,d)=>s+nFotos(d),0);
+  graficas(l);
+  $("sPort").innerHTML=n?PORT.map(([g,items])=>`<div class="gtit">${g}</div><div id="pp_${g.replace(/\W/g,"")}"></div>`).join(""):`<p class="vacio2">Sin visitas en este filtro.</p>`;
+  if(n)PORT.forEach(([g,items])=>barras("pp_"+g.replace(/\W/g,""),items.map(i=>[i,pct(l.filter(d=>(d.portafolio||[]).includes(g+" "+i)).length,n)]),{alerta:50}));
+  barras("sMat",n?[["Activo Postobón",pct(l.filter(d=>d.activo).length,n)],["Exhibición adicional",pct(l.filter(d=>d.exhib).length,n)],["POP actualizado",pct(l.filter(d=>d.pop==="si").length,n)]]:[]);
+  tablaGrupo("tCiudad",l,"sede","Ciudad");tablaGrupo("tRep",l,"rep","Representante");tablaGrupo("tZona",l,"zona","Zona");
+  const coms=l.filter(d=>d.coment).slice(0,10);
+  $("sCom").innerHTML=coms.length?coms.map(d=>`<div class="cm"><small>${esc(fmtF(fechaDe(d)))} · ${esc(d.codigo)} · ${esc(d.rep)}</small><p>${esc(d.coment)}</p></div>`).join(""):`<p class="vacio2">Sin comentarios en este filtro.</p>`;
+  const fotos=l.flatMap(d=>[["Activo","fotos"],["Exhibición","fotosExhib"],["POP","fotosPop"]].flatMap(([t,k])=>(d[k]||[]).map(id=>({id,t,d})))).slice(0,24);
+  $("sFotos").innerHTML=fotos.length?fotos.map(f=>`<a href="${fotoUrl(f.id)}" target="_blank" rel="noopener"><img src="${fotoUrl(f.id)}" alt="${f.t} de ${esc(f.d.codigo)}" loading="lazy">${f.t} · ${esc(f.d.codigo)}<br>${esc(fmtF(fechaDe(f.d)))}</a>`).join(""):`<p class="vacio2">Sin fotos en este filtro.</p>`;
+  const [cab,...rows]=filasExcel(l);
+  $("tTodo").innerHTML=n?`<thead><tr>${cab.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${/Fortalezas|Debilidades|Comentario/.test(cab[i])?"txt":""}">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody>`:`<tbody><tr><td class="vacio2">Sin visitas en este filtro.</td></tr></tbody>`;
+}
+$("copiar2").onclick=async()=>{try{await navigator.clipboard.writeText(filasExcel(filtrar()).map(f=>f.join("\t")).join("\n"));$("copiar2").textContent="¡Copiado!";setTimeout(()=>$("copiar2").textContent="Copiar para Excel",2000);}catch(e){$("copiar2").textContent="No se pudo copiar";}};
+
+// ---------- Pestañas ----------
+function ruta(){
+  const est=location.hash==="#estadisticas";
+  $("vEnc").hidden=est;$("vEst").hidden=!est;$("selSede").hidden=est;
+  $("tabEnc").toggleAttribute("aria-current",!est);$("tabEst").toggleAttribute("aria-current",est);
+  if(est){$("tabEst").setAttribute("aria-current","page");if(!$("eDesde").value)ponerPreset("mes");else stats();}else $("tabEnc").setAttribute("aria-current","page");
+}
+window.addEventListener("hashchange",ruta);
+$("portBtns").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){catSel=b.dataset.cat||null;grafPort();}});
+
+function limpiar(){
+  $("form").reset();contarPort();$("fecha").value=hoy();editando=null;calif=0;pintarEstrellas();
+  $("guardar").textContent="Guardar";$("tit").textContent="Nueva visita conjunta";$("cancelar").hidden=true;
+  for(const k in F){F[k].n.forEach(f=>URL.revokeObjectURL(f.url));F[k]={g:[],n:[]};document.querySelector(`[data-box=${k}]`).hidden=true;pintarFotos(k);}
+}
+
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault(); if(!db) return;
+  const v=id=>$(id).value.trim();
+  const r={sede,fecha:$("fecha").value||hoy(),codigo:v("codigo"),zona:v("zona"),rep:v("rep"),fort:v("fort"),deb:v("deb"),
+    portafolio:[...document.querySelectorAll("[data-p]:checked")].map(x=>x.dataset.p),
+    wsp:$("wsp").checked,app:$("app").checked,canCom:v("canCom"),
+    activo:$("activo").checked,exhib:exhibVal()==="si",exhibResp:exhibVal(),pop:popVal(),coment:v("coment"),calif};
+  if(!r.codigo||!r.zona||!r.rep) return aviso("Completa código, zona y representante");
+  const id=editando||nuevoId();
+  const pend=Object.keys(F).reduce((s,k)=>s+(conFoto[k]()?F[k].n.length:0),0);
+  if(pend&&!assets) return aviso("No tienes permiso para subir fotos");
+  $("guardar").disabled=true;
+  try{
+    let i=0;const subir=async k=>{if(!conFoto[k]())return[];const ids=[...F[k].g];for(const f of F[k].n){aviso(`Subiendo foto ${++i} de ${pend}…`,true);ids.push((await assets.upload(f.blob)).id);}return ids;};
+    r.fotos=await subir("activo");r.fotosExhib=await subir("exhib");r.fotosPop=await subir("pop");
+    const viejo=editando?datos.find(d=>d.id===editando):null,ahora=Date.now();
+    await db.doc("clientes/"+id).set({...r,creado:viejo?creadoDe(viejo)||ahora:ahora,actualizado:ahora});
+    aviso(editando?"Visita actualizada":"Visita guardada",true); limpiar();
+  }catch(err){aviso("No se pudo guardar: "+(err?.message||"sin permiso"));}
+  $("guardar").disabled=false;
+});
+$("cancelar").onclick=limpiar;
+$("buscar").addEventListener("input",pintar);
+
+const galeria=ids=>ids?.length?`<div class="galeria">${ids.map((f,i)=>`<a href="${fotoUrl(f)}" target="_blank" rel="noopener"><img src="${fotoUrl(f)}" alt="Foto ${i+1}"></a>`).join("")}</div>`:"";
+$("cuerpo").addEventListener("click",e=>{
+  const ed=e.target.dataset.ed,bo=e.target.dataset.bo,ver=e.target.dataset.ver;
+  if(ed){const d=datos.find(x=>x.id===ed);if(!d)return;limpiar();
+    for(const k of ["codigo","zona","rep","fort","deb","canCom","coment"])$(k).value=d[k]||"";$("fecha").value=fechaDe(d);
+    document.querySelectorAll("[data-p]").forEach(x=>x.checked=(d.portafolio||[]).includes(x.dataset.p));contarPort();
+    $("wsp").checked=!!d.wsp;$("app").checked=!!d.app;calif=d.calif||0;pintarEstrellas();
+    $("activo").checked=!!d.activo;document.querySelectorAll("[name=exhib]").forEach(x=>x.checked=x.value===(d.exhibResp||(d.exhib?"si":"")));document.querySelectorAll("[name=pop]").forEach(x=>x.checked=x.value===d.pop);
+    for(const [k,f] of [["activo","fotos"],["exhib","fotosExhib"],["pop","fotosPop"]]){document.querySelector(`[data-box=${k}]`).hidden=!conFoto[k]();F[k].g=[...(d[f]||[])];pintarFotos(k);}
+    editando=ed;$("guardar").textContent="Actualizar";$("tit").textContent="Editar visita conjunta";$("cancelar").hidden=false;
+    window.scrollTo({top:0,behavior:"smooth"});$("codigo").focus();}
+  if(bo){const d=datos.find(x=>x.id===bo);borrarId=bo;$("dlgTxt").textContent=`¿Borrar la visita de ${d?.codigo||""} del ${d?fechaDe(d):""}? No se puede deshacer.`;$("dlg").showModal();}
+  if(ver){const d=datos.find(x=>x.id===ver);if(!d)return;
+    $("detTit").textContent=`${d.codigo} · ${d.sede||"Zarzal"} · ${fechaDe(d)}`;
+    const sn=b=>b?"Sí":"No";
+    const filas=[["Zona",d.zona],["Representante",d.rep],["Fortalezas",d.fort],["Debilidades",d.deb],
+      ["Portafolio",(d.portafolio||[]).join(", ")||"Ninguno"],["WhatsApp",sn(d.wsp)],["App",sn(d.app)],["Canales: comentario",d.canCom],
+      ["Activo Postobón",sn(d.activo)],["Exhibiciones adicionales",sn(d.exhib)],["Material POP",d.pop==="si"?"Actualizado":d.pop==="no"?"No actualizado":""],["Comentarios y compromisos",d.coment],["Calificación",d.calif?d.calif+" de 5":"Sin calificar"]];
+    $("detBody").innerHTML=`<dl>${filas.filter(f=>f[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`
+      +(d.fotos?.length?`<h3 style="margin-top:14px">Fotos del activo</h3>${galeria(d.fotos)}`:"")
+      +(d.fotosExhib?.length?`<h3 style="margin-top:14px">Fotos de exhibiciones</h3>${galeria(d.fotosExhib)}`:"")
+      +(d.fotosPop?.length?`<h3 style="margin-top:14px">Fotos del material POP</h3>${galeria(d.fotosPop)}`:"");
+    $("det").showModal();}
+});
+$("detCerrar").onclick=()=>$("det").close();
+$("no").onclick=()=>$("dlg").close();
+$("si").onclick=async()=>{$("dlg").close();try{await db.doc("clientes/"+borrarId).delete();aviso("Visita borrada",true);}catch(err){aviso("No se pudo borrar");}};
+
+function filasExcel(l){
+  const lim=s=>String(s??"").replace(/\s+/g," ");const sn=b=>b?"Sí":"No";
+  const cab=["Fecha","Ciudad","Código de cliente","Zona","Representante de ventas","Fortalezas","Debilidades",...PRODS,"WhatsApp","App","Comentario canales","Activo Postobón","Exhibiciones adicionales","Material POP actualizado","Fotos","Comentarios y compromisos","Calificación"];
+  return [cab,...l.map(d=>[fechaDe(d),sedeDe(d),d.codigo,d.zona,d.rep,lim(d.fort),lim(d.deb),...PRODS.map(p=>sn((d.portafolio||[]).includes(p))),sn(d.wsp),sn(d.app),lim(d.canCom),sn(d.activo),sn(d.exhib),d.pop==="si"?"Sí":d.pop==="no"?"No":"",nFotos(d),lim(d.coment),d.calif||""])];
+}
+$("copiar").onclick=async()=>{
+  try{await navigator.clipboard.writeText(filasExcel(datos.filter(deSede)).map(f=>f.join("\t")).join("\n"));aviso("Copiado: pégalo en Excel",true);}catch(e){aviso("No se pudo copiar");}
+};
+
+function ponerSede(s){
+  sede=s;try{localStorage.setItem("sede",s);}catch(e){}
+  document.querySelectorAll("[data-sede]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sede===s));
+  document.querySelectorAll(".nsede").forEach(n=>n.textContent=s);
+  limpiar();pintar();
+}
+document.querySelectorAll("[data-sede]").forEach(b=>b.onclick=()=>ponerSede(b.dataset.sede));
+
+const est=(t,c)=>{$("estado").textContent=t;$("estado").style.color=c||"var(--azul)"};
+const timer=setTimeout(()=>est("Sin conexión con la base de datos","#E30613"),10000);
+claude.use("assets").then(a=>{assets=a;if(!a)document.querySelectorAll(".fnota").forEach(n=>n.textContent="Tu acceso no permite subir fotos; pide permiso a quien administra la página.");}).catch(()=>{});
+claude.use("db").then(d=>{
+  if(!d){clearTimeout(timer);est("Inicia sesión para ver y guardar clientes","#E30613");$("cuerpo").innerHTML=`<tr><td colspan="10" class="vacio">Necesitas iniciar sesión.</td></tr>`;return;}
+  db=d;$("guardar").disabled=false;ponerSede(sede);
+  db.collection("clientes").onSnapshot(s=>{
+    clearTimeout(timer);est("En línea · datos compartidos");
+    datos=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>fechaDe(b).localeCompare(fechaDe(a))||creadoDe(b)-creadoDe(a));
+    pintar();
+  },err=>{clearTimeout(timer);est("Error al cargar datos","#E30613");});
+}).catch(()=>{clearTimeout(timer);est("Sin conexión con la base de datos","#E30613");});
+ruta();pintar();
+}
+</script>
+</body>
+</html>

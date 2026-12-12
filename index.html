@@ -316,19 +316,23 @@ h3{margin:0 0 10px;font-size:16px;color:var(--azul-t)}
 {
 const SB_URL="https://yrfmmpbmajaalcvdxmqr.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlyZm1tcGJtYWphYWxjdmR4bXFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwOTQxOTMsImV4cCI6MjExMjY3MDE5M30.VTuq9Qw9YatSxF-ZHJjiIm4okOrduiDFbpAOcAVanK0";
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
+// La copia en /pruebas/ usa su propia tabla y carpeta de fotos: nunca toca los datos reales
+const PRUEBAS=location.pathname.includes("/pruebas"),TABLA=PRUEBAS?"visitas_pruebas":"visitas",CARPETA=PRUEBAS?"pruebas/":"";
+if(PRUEBAS)document.addEventListener("DOMContentLoaded",()=>{document.title+=" (pruebas)";
+  document.querySelector("header h1").insertAdjacentHTML("afterend",'<p style="display:inline-block;background:#F5A400;color:#1a1a1a;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px">Página de pruebas · los datos no son reales</p>');});
 const filas=new Map();let avisar=null;
 const emitir=()=>avisar&&avisar({docs:[...filas].map(([id,data])=>({id,data:()=>data}))});
 const db={
   doc:p=>{const id=p.split("/")[1];return{
-    set:async v=>{const{error}=await sb.from("visitas").upsert({id,data:v});if(error)throw error;filas.set(id,v);emitir();},
-    delete:async()=>{const{error}=await sb.from("visitas").delete().eq("id",id);if(error)throw error;filas.delete(id);emitir();}}},
+    set:async v=>{const{error}=await sb.from(TABLA).upsert({id,data:v});if(error)throw error;filas.set(id,v);emitir();},
+    delete:async()=>{const{error}=await sb.from(TABLA).delete().eq("id",id);if(error)throw error;filas.delete(id);emitir();}}},
   collection:()=>({onSnapshot:async(cb,err)=>{
     avisar=cb;
-    sb.channel("visitas").on("postgres_changes",{event:"*",schema:"public",table:"visitas"},pl=>{
+    sb.channel(TABLA).on("postgres_changes",{event:"*",schema:"public",table:TABLA},pl=>{
       if(pl.eventType==="DELETE")filas.delete(pl.old.id);else filas.set(pl.new.id,pl.new.data);emitir();}).subscribe();
     // Supabase entrega máximo 1000 filas por consulta: se piden por páginas
     for(let desde=0;;desde+=1000){
-      const{data,error}=await sb.from("visitas").select("id,data").range(desde,desde+999);
+      const{data,error}=await sb.from(TABLA).select("id,data").range(desde,desde+999);
       if(error){err&&err(error);return;}
       data.forEach(x=>filas.set(x.id,x.data));
       if(data.length<1000)break;
@@ -336,7 +340,7 @@ const db={
     emitir();
   }})};
 const assets={upload:async blob=>{
-  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8)+".jpg";
+  const id=CARPETA+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+".jpg";
   const{error}=await sb.storage.from("fotos").upload(id,blob,{contentType:blob.type||"image/jpeg"});
   if(error)throw error;return{id};}};
 window.fotoPublica=id=>sb.storage.from("fotos").getPublicUrl(id).data.publicUrl;
