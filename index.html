@@ -69,6 +69,17 @@ button,.btn{min-height:44px;border:0;border-radius:999px;padding:0 22px;font-wei
 .check{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:2px solid var(--borde);border-radius:12px;cursor:pointer;color:var(--ink);font-size:15px;font-weight:600;margin:0}
 .check:has(input:checked){border-color:var(--rojo);background:#fff0f1}
 .check input[type=radio]{accent-color:var(--rojo)}
+.combo{position:relative}
+#sugCli{position:absolute;z-index:20;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:#fff;border:2px solid var(--azul);border-radius:12px;max-height:320px;overflow:auto;box-shadow:0 10px 30px rgba(0,30,90,.18)}
+#sugCli li{padding:8px 10px;border-radius:8px;cursor:pointer;line-height:1.3}
+#sugCli li[aria-selected=true],#sugCli li:hover{background:#eef3ff}
+#sugCli li b{color:var(--azul)} #sugCli li mark{background:#ffe08a;color:inherit;border-radius:3px}
+#sugCli li small{display:block;color:var(--suave);font-size:13px}
+#sugCli li.info{cursor:default;color:var(--suave);font-size:13px;background:none}
+.infoCli{margin-top:14px;padding:14px;border-radius:12px;background:#f3f6fc;border-left:6px solid var(--azul)}
+.infoCli h3{margin:0 0 6px;font-size:17px;color:var(--ink)}
+.infoCli dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px;margin:0;font-size:14px}
+.infoCli dt{color:var(--suave);font-weight:600}.infoCli dd{margin:0 0 4px;font-weight:700}
 .check input{width:20px;min-height:20px;height:20px;accent-color:var(--rojo);margin:0}
 .desp{border:2px solid var(--borde);border-radius:12px;margin-bottom:8px}
 .desp[open]{border-color:var(--azul)}
@@ -97,10 +108,12 @@ button,.btn{min-height:44px;border:0;border-radius:999px;padding:0 22px;font-wei
   <form id="form" autocomplete="off">
     <div class="grid">
       <div><label for="fecha">Fecha de la visita</label><input type="date" id="fecha" required></div>
-      <div><label for="codigo">Código de cliente</label><input id="codigo" required placeholder="Ej: CL-00123"></div>
+      <div class="combo"><label for="codigo">Código de cliente</label><input id="codigo" required placeholder="Escribe el código o el nombre" autocomplete="off" inputmode="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugCli"><ul id="sugCli" role="listbox" hidden></ul></div>
       <div><label for="zona">Zona</label><input id="zona" required placeholder="Ej: Norte"></div>
       <div><label for="rep">Representante de ventas</label><input id="rep" required placeholder="Nombre"></div>
     </div>
+
+    <div id="infoCli" class="infoCli" hidden></div>
 
     <fieldset><legend>Fortalezas y debilidades</legend>
       <div class="grid">
@@ -345,6 +358,14 @@ const assets={upload:async blob=>{
   if(error)throw error;return{id};}};
 window.fotoPublica=id=>sb.storage.from("fotos").getPublicUrl(id).data.publicUrl;
 window.claude={use:n=>Promise.resolve(n==="db"?db:n==="assets"?assets:null)};
+// Guía de ruta (tabla clientes, solo lectura): lista corta para el buscador y ficha completa al elegir
+let listaGuia=null;
+window.guia={
+  lista:async()=>{if(listaGuia)return listaGuia;const out=[];
+    for(let d=0;;d+=1000){const{data,error}=await sb.from("clientes").select("codigo,nombre,zona,sede").order("codigo").range(d,d+999);
+      if(error)throw error;out.push(...data);if(data.length<1000)break;}
+    return listaGuia=out;},
+  uno:async c=>{const{data,error}=await sb.from("clientes").select("*").eq("codigo",c).maybeSingle();if(error)throw error;return data;}};
 }
 </script>
 <script>
@@ -406,7 +427,7 @@ const pct=(a,b)=>b?Math.round(a/b*100):0;
 function pintar(){
   const q=$("buscar").value.trim().toLowerCase();
   const enSede=datos.filter(deSede);
-  const l=enSede.filter(d=>!q||[fechaDe(d),d.codigo,d.zona,d.rep,d.coment,d.fort,d.deb].join(" ").toLowerCase().includes(q));
+  const l=enSede.filter(d=>!q||[fechaDe(d),d.codigo,d.nombre,d.zona,d.rep,d.coment,d.fort,d.deb].join(" ").toLowerCase().includes(q));
   $("cuerpo").innerHTML=l.length?l.map(d=>`<tr><td>${esc(fechaDe(d))}</td><td>${esc(d.codigo)}</td><td>${esc(d.zona)}</td><td>${esc(d.rep)}</td>
     <td>${(d.portafolio||[]).length} de ${PRODS.length}</td>
     <td>${d.activo?'<span class="si">Sí</span>':"No"}</td><td>${d.exhib?'<span class="si">Sí</span>':"No"}</td><td>${d.pop==="si"?"Actualizado":d.pop==="no"?'<span class="si">No actualizado</span>':"–"}</td>
@@ -580,14 +601,14 @@ $("portBtns").addEventListener("click",e=>{const b=e.target.closest("[data-cat]"
 
 function limpiar(){
   $("form").reset();contarPort();$("fecha").value=hoy();editando=null;calif=0;pintarEstrellas();
-  $("guardar").textContent="Guardar";$("tit").textContent="Nueva visita conjunta";$("cancelar").hidden=true;
+  $("guardar").textContent="Guardar";$("tit").textContent="Nueva visita conjunta";$("cancelar").hidden=true;$("infoCli").hidden=true;
   for(const k in F){F[k].n.forEach(f=>URL.revokeObjectURL(f.url));F[k]={g:[],n:[]};document.querySelector(`[data-box=${k}]`).hidden=true;pintarFotos(k);}
 }
 
 $("form").addEventListener("submit",async e=>{
   e.preventDefault(); if(!db) return;
   const v=id=>$(id).value.trim();
-  const r={sede,fecha:$("fecha").value||hoy(),codigo:v("codigo"),zona:v("zona"),rep:v("rep"),fort:v("fort"),deb:v("deb"),
+  const r={sede,fecha:$("fecha").value||hoy(),codigo:v("codigo"),nombre:(guiaLista||[]).find(c=>c.codigo===v("codigo"))?.nombre||"",zona:v("zona"),rep:v("rep"),fort:v("fort"),deb:v("deb"),
     portafolio:[...document.querySelectorAll("[data-p]:checked")].map(x=>x.dataset.p),
     wsp:$("wsp").checked,app:$("app").checked,canCom:v("canCom"),
     activo:$("activo").checked,exhib:exhibVal()==="si",exhibResp:exhibVal(),pop:popVal(),coment:v("coment"),calif};
@@ -623,7 +644,7 @@ $("cuerpo").addEventListener("click",e=>{
   if(ver){const d=datos.find(x=>x.id===ver);if(!d)return;
     $("detTit").textContent=`${d.codigo} · ${d.sede||"Zarzal"} · ${fechaDe(d)}`;
     const sn=b=>b?"Sí":"No";
-    const filas=[["Zona",d.zona],["Representante",d.rep],["Fortalezas",d.fort],["Debilidades",d.deb],
+    const filas=[["Cliente",d.nombre],["Zona",d.zona],["Representante",d.rep],["Fortalezas",d.fort],["Debilidades",d.deb],
       ["Portafolio",(d.portafolio||[]).join(", ")||"Ninguno"],["WhatsApp",sn(d.wsp)],["App",sn(d.app)],["Canales: comentario",d.canCom],
       ["Activo Postobón",sn(d.activo)],["Exhibiciones adicionales",sn(d.exhib)],["Material POP",d.pop==="si"?"Actualizado":d.pop==="no"?"No actualizado":""],["Comentarios y compromisos",d.coment],["Calificación",d.calif?d.calif+" de 5":"Sin calificar"]];
     $("detBody").innerHTML=`<dl>${filas.filter(f=>f[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`
@@ -638,12 +659,65 @@ $("si").onclick=async()=>{$("dlg").close();try{await db.doc("clientes/"+borrarId
 
 function filasExcel(l){
   const lim=s=>String(s??"").replace(/\s+/g," ");const sn=b=>b?"Sí":"No";
-  const cab=["Fecha","Ciudad","Código de cliente","Zona","Representante de ventas","Fortalezas","Debilidades",...PRODS,"WhatsApp","App","Comentario canales","Activo Postobón","Exhibiciones adicionales","Material POP actualizado","Fotos","Comentarios y compromisos","Calificación"];
-  return [cab,...l.map(d=>[fechaDe(d),sedeDe(d),d.codigo,d.zona,d.rep,lim(d.fort),lim(d.deb),...PRODS.map(p=>sn((d.portafolio||[]).includes(p))),sn(d.wsp),sn(d.app),lim(d.canCom),sn(d.activo),sn(d.exhib),d.pop==="si"?"Sí":d.pop==="no"?"No":"",nFotos(d),lim(d.coment),d.calif||""])];
+  const cab=["Fecha","Ciudad","Código de cliente","Nombre del cliente","Zona","Representante de ventas","Fortalezas","Debilidades",...PRODS,"WhatsApp","App","Comentario canales","Activo Postobón","Exhibiciones adicionales","Material POP actualizado","Fotos","Comentarios y compromisos","Calificación"];
+  return [cab,...l.map(d=>[fechaDe(d),sedeDe(d),d.codigo,d.nombre||"",d.zona,d.rep,lim(d.fort),lim(d.deb),...PRODS.map(p=>sn((d.portafolio||[]).includes(p))),sn(d.wsp),sn(d.app),lim(d.canCom),sn(d.activo),sn(d.exhib),d.pop==="si"?"Sí":d.pop==="no"?"No":"",nFotos(d),lim(d.coment),d.calif||""])];
 }
 $("copiar").onclick=async()=>{
   try{await navigator.clipboard.writeText(filasExcel(datos.filter(deSede)).map(f=>f.join("\t")).join("\n"));aviso("Copiado: pégalo en Excel",true);}catch(e){aviso("No se pudo copiar");}
 };
+
+// ---------- Buscador de clientes de la guía ----------
+let guiaLista=null,sug=[],act=-1;
+const inpC=$("codigo"),lb=$("sugCli");
+window.guia.lista().then(l=>{guiaLista=l;if(document.activeElement===inpC)sugerir();}).catch(()=>{});
+// productos de la guía que corresponden a casillas del portafolio
+const MAPA={"Gaseosas 2.5 L":["Pet 2.5 L x 8"],"Gaseosas 1.75 L":["Pet 1.75 L x 12"],"Gaseosas 1.25 L":["1.25 ret Litros","pet 1.25x12"],
+  "Jugos Hit Litro":["HIT PET 1LT","HIT TETRA 1 LT"],"Hidratantes Gatorade":["Gatorade"],"Hidratantes Gatorlit":["Gatorlit"],
+  "Energizantes Speed Max 310 ml":["SPEED LT 310"],"Energizantes Speed Max 250 ml":["SPEED PET 250"]};
+const resaltar=(t,q)=>{const i=t.toLowerCase().indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length));};
+function cerrarSug(){lb.hidden=true;inpC.setAttribute("aria-expanded","false");inpC.removeAttribute("aria-activedescendant");act=-1;}
+function sugerir(){
+  clearTimeout(tCierre);
+  const q=inpC.value.trim().toLowerCase();
+  if(!q){cerrarSug();return;}
+  if(!guiaLista){lb.innerHTML='<li class="info">Cargando la guía de ruta…</li>';lb.hidden=false;return;}
+  const empieza=[],contiene=[];
+  for(const c of guiaLista){const cod=c.codigo.toLowerCase();
+    if(cod.startsWith(q))empieza.push(c);else if(cod.includes(q)||c.nombre.toLowerCase().includes(q))contiene.push(c);}
+  const orden=(a,b)=>(a.sede!==sede)-(b.sede!==sede)||a.codigo.localeCompare(b.codigo,"es",{numeric:true});
+  const todos=empieza.sort(orden).concat(contiene.sort(orden));sug=todos.slice(0,40);act=sug.length?0:-1;
+  lb.innerHTML=(sug.length?`<li class="info">${todos.length} cliente${todos.length===1?"":"s"}${todos.length>40?" · mostrando 40, sigue escribiendo":""}</li>`:'<li class="info">Ningún cliente de la guía coincide</li>')+
+    sug.map((c,i)=>`<li role="option" id="op${i}" data-i="${i}" aria-selected="${i===act}"><b>${resaltar(c.codigo,q)}</b> · ${resaltar(c.nombre,q)}<small>Zona ${esc(c.zona)} · ${esc(c.sede)}</small></li>`).join("");
+  lb.hidden=false;inpC.setAttribute("aria-expanded","true");marcar();
+}
+function marcar(){lb.querySelectorAll("[role=option]").forEach(o=>o.setAttribute("aria-selected",+o.dataset.i===act));
+  const o=$("op"+act);if(o){o.scrollIntoView({block:"nearest"});inpC.setAttribute("aria-activedescendant",o.id);}}
+async function elegir(c){
+  cerrarSug();
+  if(c.sede!==sede){const guardo={fecha:$("fecha").value,rep:$("rep").value};ponerSede(c.sede);$("fecha").value=guardo.fecha;$("rep").value=guardo.rep;}
+  inpC.value=c.codigo;$("zona").value=c.zona;
+  const box=$("infoCli");box.hidden=false;box.innerHTML=`<h3>${esc(c.nombre)}</h3><p class="nota" style="margin:0">Cargando datos de la guía…</p>`;
+  try{
+    const f=await window.guia.uno(c.codigo);if(!f||inpC.value!==c.codigo)return;const d=f.data||{};
+    const marcados=[];
+    for(const [prod,cols] of Object.entries(MAPA)){if(cols.some(k=>+d[k]>0)){const x=document.querySelector(`[data-p="${prod}"]`);if(x&&!x.checked){x.checked=true;marcados.push(prod);}}}
+    if(+d.WHATSAPP>0)$("wsp").checked=true;if(+d.APP>0)$("app").checked=true;contarPort();
+    const item=(k,v)=>v===undefined||v===null||v===""?"":`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`;
+    box.innerHTML=`<h3>${esc(f.nombre)}</h3><dl>${item("Código",f.codigo)}${item("Zona",f.zona)}${item("Ciudad",f.sede)}${item("Días de visita",(d.dias||[]).join(", ")||"–")}${item("Mesa",d.MESA)}${item("Bloque",d.BLOQUE)}${item("Digitalizado",d.DIGITALIZADO==="DIG"?"Sí":"No")}${item("Venta total BNA",d["VENTA CF TOTAL BNA"])}</dl>`+
+      `<p class="nota" style="margin:8px 0 0">${marcados.length?`Según la guía de ruta marqué ${marcados.length} producto${marcados.length>1?"s":""} del portafolio`:"La guía no registra compras de los productos del portafolio"}${(+d.WHATSAPP>0||+d.APP>0)?" y sus canales digitales":""}. Revisa y corrige si hace falta.</p>`;
+  }catch(e){box.innerHTML=`<h3>${esc(c.nombre)}</h3><p class="nota" style="margin:0">No se pudieron cargar los datos de la guía.</p>`;}
+}
+inpC.addEventListener("input",()=>{$("infoCli").hidden=true;sugerir();});
+inpC.addEventListener("focus",()=>{if(inpC.value.trim())sugerir();});
+inpC.addEventListener("keydown",e=>{
+  if(lb.hidden)return;
+  if(e.key==="ArrowDown"){e.preventDefault();act=Math.min(act+1,sug.length-1);marcar();}
+  else if(e.key==="ArrowUp"){e.preventDefault();act=Math.max(act-1,0);marcar();}
+  else if(e.key==="Enter"&&act>=0){e.preventDefault();elegir(sug[act]);}
+  else if(e.key==="Escape"){cerrarSug();}
+});
+lb.addEventListener("pointerdown",e=>{const li=e.target.closest("[role=option]");if(li){e.preventDefault();elegir(sug[+li.dataset.i]);}});
+let tCierre;inpC.addEventListener("blur",()=>{tCierre=setTimeout(cerrarSug,150);});
 
 function ponerSede(s){
   sede=s;try{localStorage.setItem("sede",s);}catch(e){}
