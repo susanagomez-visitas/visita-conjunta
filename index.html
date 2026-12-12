@@ -6,13 +6,13 @@
 <title>Visita conjunta</title>
 <meta name="claude:search" content="Formulario de visita conjunta a clientes con pestaña de estadísticas en línea y compartido. Se elige la ciudad, Zarzal o Buenaventura, y se registra código de cliente, zona, representante de ventas, fortalezas y debilidades, portafolio infaltable, canales digitales, activo, exhibiciones y material POP con fotos, comentarios y compromisos y una calificación. La pestaña de estadísticas filtra por ciudad, fechas, zona y representante, con cobertura de portafolio, calificación, tablas y fotos. Diseño rojo, azul y blanco, parecido a un CRM o checklist de ventas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,700;0,800;1,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--rojo:#E30613;--azul:#003DA5;--bg:#fff;--card:#fff;--ink:#1a1a1a;--suave:#5b6270;--borde:#d6dbe4;--azul-t:#003DA5;--pista:#eef1f6}
+:root{color-scheme:light;--rojo:#D60078;--azul:#0063A8;--btn:#0075BB;--celeste:#80D7F7;--bg:#F4F5F7;--card:#fff;--ink:#212121;--suave:#5b6270;--borde:#d9dee6;--azul-t:#0063A8;--pista:#eaf3fa}
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip}
 button,input,textarea{font:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--suave)}.stack td:empty{display:none}}
@@ -20,24 +20,28 @@ button,input,textarea{font:inherit}
 </head>
 <body>
 <style>
-header{background:var(--rojo);color:#fff;position:relative;overflow:hidden;padding:28px 20px 34px}
-header::before{content:"";position:absolute;right:-80px;top:-90px;width:280px;height:280px;border-radius:50%;background:var(--azul)}
-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--azul)}
+header{background:linear-gradient(120deg,#004f87 0%,#0063A8 55%,#0075BB 100%);color:#fff;position:relative;overflow:hidden;padding:0 20px 30px}
+header::before{content:"";position:absolute;right:-120px;bottom:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(128,215,247,.35),rgba(128,215,247,0) 70%)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,#80D7F7,#0075BB 60%,#D60078)}
 header>div{position:relative;max-width:1100px;margin:auto}
-header h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:800}
-header p{margin:8px 0 0;font-weight:500}
+.barra-sup{display:flex;justify-content:flex-end;gap:16px;margin:0 calc(50% - 50vw) 22px;padding:8px max(20px,calc(50vw - 550px));background:#00508a;font-size:13px;font-weight:600}
+.barra-sup span{opacity:.9}
+header h1{margin:0;font:800 clamp(32px,6vw,50px)/1.05 Raleway,Inter,sans-serif;letter-spacing:-.5px}
+header h1 em{font-style:italic;color:#80D7F7;font-weight:700}
+header p{margin:8px 0 0;font-weight:500;color:#dcefff}
 .sedes{display:inline-flex;margin-top:6px;background:#fff;border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
 .sedes button{background:transparent;color:var(--azul);min-height:40px}
 .sedes button[aria-pressed=true]{background:var(--azul);color:#fff}
 .tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
 .tabs a{color:#fff;text-decoration:none;font-weight:700;padding:8px 16px;border-radius:999px;border:2px solid #fff;min-height:44px;display:inline-flex;align-items:center}
-.tabs a[aria-current=page]{background:#fff;color:var(--rojo)}
+.tabs a[aria-current=page]{background:#fff;color:var(--azul)}
 .tabs a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .lblc{display:block;margin-top:14px;font-size:14px;font-weight:700}
 #estado{display:block;width:max-content;max-width:100%;margin-top:10px;background:#fff;color:var(--azul);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
 </style>
 <header><div>
-  <h1>Visita conjunta</h1>
+  <div class="barra-sup"><span>Zarzal</span><span>Buenaventura</span></div>
+  <h1>Visita <em>conjunta</em></h1>
   <p>Visita, portafolio y activos por cliente</p>
   <nav class="tabs"><a href="#encuesta" id="tabEnc">Visita conjunta</a><a href="#estadisticas" id="tabEst">Estadísticas</a></nav>
   <div id="selSede"><span class="lblc">Ciudad</span>
@@ -50,10 +54,10 @@ header p{margin:8px 0 0;font-weight:500}
 
 <style>
 main{max-width:1100px;margin:22px auto;padding:0 16px;display:grid;gap:20px}
-section{background:#fff;border-radius:16px;padding:20px;border:1px solid #e3e7ee;box-shadow:0 2px 10px rgba(0,30,90,.06)}
-h2{margin:0 0 14px;font-size:20px;color:var(--azul-t);border-left:6px solid var(--rojo);padding-left:10px}
+section{background:#fff;border-radius:18px;padding:22px;border:1px solid #e6ebf1;box-shadow:0 4px 18px rgba(0,60,120,.07)}
+h2{margin:0 0 14px;font:800 21px/1.2 Raleway,Inter,sans-serif;color:var(--azul-t);border-left:5px solid var(--btn);padding-left:12px}
 fieldset{border:0;border-top:2px solid var(--borde);margin:18px 0 0;padding:14px 0 0}
-legend{font-weight:800;color:var(--rojo);padding-right:8px}
+legend{font:800 17px Raleway,Inter,sans-serif;color:var(--azul);padding-right:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 label{display:block;font-size:14px;font-weight:700;margin-bottom:4px;color:var(--azul-t)}
 input,textarea{width:100%;min-height:44px;padding:10px 12px;border:2px solid var(--borde);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px}
@@ -61,7 +65,8 @@ textarea{min-height:80px;resize:vertical}
 input:focus-visible,textarea:focus-visible,button:focus-visible,.check:focus-within,.btn:focus-within{outline:3px solid var(--rojo);outline-offset:2px}
 .acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
 button,.btn{min-height:44px;border:0;border-radius:999px;padding:0 22px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.rojo{background:var(--rojo);color:#fff}.azul{background:var(--azul);color:#fff}
+.rojo{background:var(--btn);color:#fff}.rojo:hover{background:var(--azul)}
+[data-bo],#si{background:var(--rojo)!important}.azul{background:var(--azul);color:#fff}
 .linea{background:transparent;color:var(--azul-t);border:2px solid currentColor}
 .mini{min-height:36px;padding:0 14px;font-size:14px}
 #msg{font-size:14px;font-weight:600;color:var(--rojo)}
@@ -486,7 +491,7 @@ function tablaGrupo(id,l,k,titulo){
     f.map(([n,x])=>{const c=x.filter(d=>d.calif);return `<tr><td>${esc(n)}</td><td class="n">${x.length}</td><td class="n">${new Set(x.map(d=>sedeDe(d)+d.codigo)).size}</td><td class="n">${c.length?prom(c,d=>d.calif).toFixed(1):"–"}</td><td class="n">${pctTxt(prom(x,cobDe))}</td><td class="n">${pctTxt(prom(x,d=>+!!d.activo))}</td><td class="n">${pctTxt(prom(x,d=>+!!d.exhib))}</td><td class="n">${pctTxt(prom(x,d=>+(d.pop==="no")))}</td></tr>`}).join("")+"</tbody>"
     :`<tbody><tr><td class="vacio2">Sin visitas en este filtro.</td></tr></tbody>`;
 }
-const C={rojo:"#E30613",azul:"#003DA5",amar:"#F5A400",gris:"#C3CAD6",azulc:"#6E9BF0",rojoc:"#F58A92",verde:"#2E9E5B"};
+const C={rojo:"#D60078",azul:"#0063A8",amar:"#F5A400",gris:"#C3CAD6",azulc:"#38B6E8",rojoc:"#F58A92",verde:"#2E9E5B"};
 const graf={};
 let chartEstado=window.Chart?"ok":"cargando";
 function cargarChart(){
@@ -506,10 +511,10 @@ function grafica(id,cfg){
   graf[id]?.destroy();
   const quieto=matchMedia("(prefers-reduced-motion: reduce)").matches;
   cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,animation:quieto?false:{duration:500},
-    plugins:{legend:{position:"bottom",labels:{boxWidth:14,font:{family:"Montserrat",size:13},color:"#1a1a1a"}},tooltip:{titleFont:{family:"Montserrat"},bodyFont:{family:"Montserrat"}}}},cfg.options||{});
+    plugins:{legend:{position:"bottom",labels:{boxWidth:14,font:{family:"Inter",size:13},color:"#1a1a1a"}},tooltip:{titleFont:{family:"Inter"},bodyFont:{family:"Inter"}}}},cfg.options||{});
   graf[id]=new Chart(cv,cfg);
 }
-const ejes=(extra={})=>({x:{grid:{display:false},ticks:{font:{family:"Montserrat"},color:"#5b6270"}},y:{beginAtZero:true,grid:{color:"#eef1f6"},ticks:{precision:0,font:{family:"Montserrat"},color:"#5b6270"}},...extra});
+const ejes=(extra={})=>({x:{grid:{display:false},ticks:{font:{family:"Inter"},color:"#5b6270"}},y:{beginAtZero:true,grid:{color:"#eef1f6"},ticks:{precision:0,font:{family:"Inter"},color:"#5b6270"}},...extra});
 const dona=(id,etq,vals,cols)=>{const t=vals.reduce((a,b)=>a+b,0);
   grafica(id,{type:"doughnut",data:{labels:etq,datasets:[{data:t?vals:[1],backgroundColor:t?cols:[C.gris],borderColor:"#fff",borderWidth:3}]},
     options:{cutout:"58%",plugins:{tooltip:{enabled:!!t,callbacks:{label:c=>` ${c.label}: ${c.raw} (${Math.round(c.raw/t*100)}%)`}},legend:{labels:{generateLabels:ch=>etq.map((e,i)=>({text:`${e}: ${vals[i]}`,fillStyle:cols[i],strokeStyle:cols[i],index:i}))}}}}});};
@@ -524,8 +529,8 @@ function serie(l){
   const etq=cubos.map(c=>porMes?MES[+c.slice(5,7)-1]+" "+c.slice(2,4):c.slice(8,10)+"/"+c.slice(5,7));
   $("serieTit").textContent=porMes?"Visitas por mes":"Visitas por día";
   const barra=(n,data,col)=>({label:n,data,backgroundColor:col,borderRadius:4,maxBarThickness:28});
-  const sc=ejes({x:{stacked:true,grid:{display:false},ticks:{maxTicksLimit:10,font:{family:"Montserrat"},color:"#5b6270"}}});sc.y.stacked=true;
-  grafica("gSerie",{type:"bar",data:{labels:etq,datasets:[barra("Zarzal",por(d=>sedeDe(d)==="Zarzal"),C.rojo),barra("Buenaventura",por(d=>sedeDe(d)==="Buenaventura"),C.azul)]},
+  const sc=ejes({x:{stacked:true,grid:{display:false},ticks:{maxTicksLimit:10,font:{family:"Inter"},color:"#5b6270"}}});sc.y.stacked=true;
+  grafica("gSerie",{type:"bar",data:{labels:etq,datasets:[barra("Zarzal",por(d=>sedeDe(d)==="Zarzal"),C.azul),barra("Buenaventura",por(d=>sedeDe(d)==="Buenaventura"),C.azulc)]},
     options:{interaction:{mode:"index",intersect:false},scales:sc}});
 }
 let catSel=null,ultimaL=[];
@@ -549,11 +554,11 @@ function grafPort(){
     options:{indexAxis:"y",onClick:(e,els)=>{if(ci<0&&els[0]){catSel=PORT[els[0].index][0];setTimeout(grafPort);}},
       onHover:(e,els)=>{e.native.target.style.cursor=ci<0&&els.length?"pointer":"default";},
       plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.raw}%`+(ci<0?" · toca para ver productos":"")}}},
-      scales:{x:{min:0,max:100,grid:{color:"#eef1f6"},ticks:{callback:v=>v+"%",font:{family:"Montserrat"},color:"#5b6270"}},y:{grid:{display:false},ticks:{font:{family:"Montserrat",weight:"bold"},color:"#1a1a1a"}}}}});
+      scales:{x:{min:0,max:100,grid:{color:"#eef1f6"},ticks:{callback:v=>v+"%",font:{family:"Inter"},color:"#5b6270"}},y:{grid:{display:false},ticks:{font:{family:"Inter",weight:"bold"},color:"#1a1a1a"}}}}});
 }
 function graficas(l){
   serie(l);
-  dona("gCiudad",["Zarzal","Buenaventura"],["Zarzal","Buenaventura"].map(c=>l.filter(d=>sedeDe(d)===c).length),[C.rojo,C.azul]);
+  dona("gCiudad",["Zarzal","Buenaventura"],["Zarzal","Buenaventura"].map(c=>l.filter(d=>sedeDe(d)===c).length),[C.azul,C.azulc]);
   dona("gCalif",["5 ★","4 ★","3 ★","2 ★","1 ★","Sin calificar"],[5,4,3,2,1,0].map(k=>l.filter(d=>(d.calif||0)===k).length),[C.verde,C.azul,C.amar,C.rojoc,C.rojo,C.gris]);
   dona("gCanal",["WhatsApp y App","Solo WhatsApp","Solo App","Ninguno"],[l.filter(d=>d.wsp&&d.app).length,l.filter(d=>d.wsp&&!d.app).length,l.filter(d=>!d.wsp&&d.app).length,l.filter(d=>!d.wsp&&!d.app).length],[C.azul,C.verde,C.azulc,C.gris]);
   dona("gPop",["Actualizado","No actualizado","Sin respuesta"],[l.filter(d=>d.pop==="si").length,l.filter(d=>d.pop==="no").length,l.filter(d=>!d.pop).length],[C.azul,C.rojo,C.gris]);
@@ -564,8 +569,8 @@ function graficas(l){
   grafica("gRep",{type:"bar",data:{labels:reps.map(r=>{const c=calR(r);return `${r[0]}  ·  ${c?"★ "+c:"sin calificar"}`;}),
       datasets:[{label:"Visitas",data:reps.map(r=>r[1].length),backgroundColor:reps.map(r=>{const c=+calR(r);return !c?C.gris:c>=4?C.azul:c>=3?C.amar:C.rojo;}),borderRadius:6,maxBarThickness:30}]},
     options:{indexAxis:"y",plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const r=reps[c.dataIndex],k=calR(r);return ` ${c.raw} visita${c.raw===1?"":"s"} · calificación ${k||"–"}`;}}}},
-      scales:{x:{beginAtZero:true,grid:{color:"#eef1f6"},ticks:{precision:0,font:{family:"Montserrat"},color:"#5b6270"},title:{display:true,text:"Visitas",color:"#5b6270",font:{family:"Montserrat"}}},
-        y:{grid:{display:false},ticks:{font:{family:"Montserrat",weight:"bold"},color:"#1a1a1a"}}}}});
+      scales:{x:{beginAtZero:true,grid:{color:"#eef1f6"},ticks:{precision:0,font:{family:"Inter"},color:"#5b6270"},title:{display:true,text:"Visitas",color:"#5b6270",font:{family:"Inter"}}},
+        y:{grid:{display:false},ticks:{font:{family:"Inter",weight:"bold"},color:"#1a1a1a"}}}}});
   ultimaL=l;grafPort();
 }
 function stats(){
@@ -732,17 +737,17 @@ function ponerSede(s){
 document.querySelectorAll("[data-sede]").forEach(b=>b.onclick=()=>ponerSede(b.dataset.sede));
 
 const est=(t,c)=>{$("estado").textContent=t;$("estado").style.color=c||"var(--azul)"};
-const timer=setTimeout(()=>est("Sin conexión con la base de datos","#E30613"),10000);
+const timer=setTimeout(()=>est("Sin conexión con la base de datos","#D60078"),10000);
 claude.use("assets").then(a=>{assets=a;if(!a)document.querySelectorAll(".fnota").forEach(n=>n.textContent="Tu acceso no permite subir fotos; pide permiso a quien administra la página.");}).catch(()=>{});
 claude.use("db").then(d=>{
-  if(!d){clearTimeout(timer);est("Inicia sesión para ver y guardar clientes","#E30613");$("cuerpo").innerHTML=`<tr><td colspan="10" class="vacio">Necesitas iniciar sesión.</td></tr>`;return;}
+  if(!d){clearTimeout(timer);est("Inicia sesión para ver y guardar clientes","#D60078");$("cuerpo").innerHTML=`<tr><td colspan="10" class="vacio">Necesitas iniciar sesión.</td></tr>`;return;}
   db=d;$("guardar").disabled=false;ponerSede(sede);
   db.collection("clientes").onSnapshot(s=>{
     clearTimeout(timer);est("En línea · datos compartidos");
     datos=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>fechaDe(b).localeCompare(fechaDe(a))||creadoDe(b)-creadoDe(a));
     pintar();
-  },err=>{clearTimeout(timer);est("Error al cargar datos","#E30613");});
-}).catch(()=>{clearTimeout(timer);est("Sin conexión con la base de datos","#E30613");});
+  },err=>{clearTimeout(timer);est("Error al cargar datos","#D60078");});
+}).catch(()=>{clearTimeout(timer);est("Sin conexión con la base de datos","#D60078");});
 ruta();pintar();
 }
 </script>
