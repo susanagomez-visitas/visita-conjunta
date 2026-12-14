@@ -215,7 +215,7 @@ dialog dt{font-weight:700;color:var(--azul-t)}dialog dd{margin:0;white-space:pre
 select{width:100%;min-height:44px;padding:8px 10px;border:2px solid var(--borde);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px}
 select:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.presets button[aria-pressed=true]{background:var(--azul);color:#fff;border-color:var(--azul)}
+.presets button[aria-pressed=true],#fotTipo button[aria-pressed=true]{background:var(--azul);color:#fff;border-color:var(--azul)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .kpi{background:#fff;border-radius:14px;padding:16px;border:1px solid #e3e7ee;box-shadow:0 2px 10px rgba(0,30,90,.06);border-top:5px solid var(--rojo)}
 .kpi:nth-child(even){border-top-color:var(--azul)}
@@ -247,6 +247,14 @@ h3{margin:0 0 10px;font-size:16px;color:var(--azul-t)}
 .cm{border-left:4px solid var(--rojo);padding:6px 12px;background:var(--pista);border-radius:0 10px 10px 0}
 .cm small{display:block;color:var(--suave);font-weight:600}
 .cm p{margin:4px 0 0;white-space:pre-wrap}
+.visFotos{display:grid;gap:14px}
+.visF{border:1px solid #e6ebf1;border-radius:14px;padding:12px 14px;background:#fbfcfe}
+.visF .vh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:8px}
+.visF .vh b{font:800 16px Raleway,Inter,sans-serif;color:var(--azul)}
+.visF .vh span{font-size:13px;color:var(--suave)}
+.visF h4{margin:8px 0 6px;font-size:13px;color:var(--ink)}
+.visF .tipos{display:flex;flex-wrap:wrap;gap:4px 28px}
+.visF .galeria2{display:flex;flex-wrap:wrap;gap:8px}.visF .galeria2 img{width:110px;height:110px;margin:0}
 .galeria2{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .galeria2 a{text-decoration:none;color:var(--ink);font-size:13px}
 .galeria2 img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;margin-bottom:4px}
@@ -313,8 +321,18 @@ h3{margin:0 0 10px;font-size:16px;color:var(--azul-t)}
 
 <div class="dos">
   <section><h3>Comentarios y compromisos recientes</h3><div class="cms" id="sCom"></div></section>
-  <section><h3>Fotos recientes</h3><div class="galeria2" id="sFotos"></div></section>
 </div>
+<section>
+  <div class="acc" style="margin:0 0 10px;justify-content:space-between"><h3 style="margin:0">Fotos por visita</h3><span class="nota" id="fotTot" style="margin:0"></span></div>
+  <div class="presets" id="fotTipo" style="margin:0 0 14px">
+    <button type="button" class="linea mini" data-ft="" aria-pressed="true">Todas</button>
+    <button type="button" class="linea mini" data-ft="fotos" aria-pressed="false">Activo Postobón</button>
+    <button type="button" class="linea mini" data-ft="fotosExhib" aria-pressed="false">Exhibiciones</button>
+    <button type="button" class="linea mini" data-ft="fotosPop" aria-pressed="false">Material POP</button>
+  </div>
+  <div id="sFotos" class="visFotos"></div>
+  <div class="acc" style="justify-content:center"><button type="button" class="linea" id="fotMas" hidden>Ver más visitas</button></div>
+</section>
 
 <section>
   <div class="acc" style="margin:0 0 12px;justify-content:space-between">
@@ -418,9 +436,10 @@ pintarEstrellas();
 
 for(const k of ["activo","exhib","pop"]){
   const box=document.querySelector(`[data-box=${k}]`);
-  box.innerHTML=`<label class="btn rojo" for="f_${k}" style="color:#fff;margin:0">Tomar foto</label><input type="file" id="f_${k}" accept="image/*" capture="environment" multiple><p class="nota fnota">Una o varias fotos. Se suben al guardar.</p><div class="fotos" id="fotos_${k}"></div>`;
+  box.innerHTML=`<div class="acc" style="margin:0"><label class="btn rojo" for="f_${k}" style="color:#fff;margin:0">Tomar foto</label><label class="btn linea" for="g_${k}" style="margin:0">Galería o archivos</label></div><input type="file" id="f_${k}" accept="image/*" capture="environment" multiple><input type="file" id="g_${k}" accept="image/*" multiple><p class="nota fnota">Toma fotos con la cámara o elígelas de la galería (en el PC, de tus archivos). Se suben al guardar.</p><div class="fotos" id="fotos_${k}"></div>`;
   document.querySelectorAll("[name="+k+"]").forEach(x=>x.addEventListener("change",()=>box.hidden=!conFoto[k]()));
-  $("f_"+k).addEventListener("change",async e=>{for(const f of e.target.files){if(!f.type.startsWith("image/"))continue;const b=await comprimir(f);F[k].n.push({blob:b,url:URL.createObjectURL(b)});}e.target.value="";pintarFotos(k);});
+  const agregar=async e=>{for(const f of e.target.files){if(!f.type.startsWith("image/"))continue;const b=await comprimir(f);F[k].n.push({blob:b,url:URL.createObjectURL(b)});}e.target.value="";pintarFotos(k);};
+  $("f_"+k).addEventListener("change",agregar);$("g_"+k).addEventListener("change",agregar);
   $("fotos_"+k).addEventListener("click",e=>{const g=e.target.dataset.qg,n=e.target.dataset.qn;
     if(g!==undefined)F[k].g.splice(+g,1);
     if(n!==undefined){URL.revokeObjectURL(F[k].n[+n].url);F[k].n.splice(+n,1);}
@@ -598,11 +617,26 @@ function stats(){
   tablaGrupo("tCiudad",l,"sede","Ciudad");tablaGrupo("tRep",l,"rep","Representante");tablaGrupo("tZona",l,"zona","Zona");
   const coms=l.filter(d=>d.coment).slice(0,10);
   $("sCom").innerHTML=coms.length?coms.map(d=>`<div class="cm"><small>${esc(fmtF(fechaDe(d)))} · ${esc(d.codigo)} · ${esc(d.rep)}</small><p>${esc(d.coment)}</p></div>`).join(""):`<p class="vacio2">Sin comentarios en este filtro.</p>`;
-  const fotos=l.flatMap(d=>[["Activo","fotos"],["Exhibición","fotosExhib"],["POP","fotosPop"]].flatMap(([t,k])=>(d[k]||[]).map(id=>({id,t,d})))).slice(0,24);
-  $("sFotos").innerHTML=fotos.length?fotos.map(f=>`<a href="${fotoUrl(f.id)}" target="_blank" rel="noopener"><img src="${fotoUrl(f.id)}" alt="${f.t} de ${esc(f.d.codigo)}" loading="lazy">${f.t} · ${esc(f.d.codigo)}<br>${esc(fmtF(fechaDe(f.d)))}</a>`).join(""):`<p class="vacio2">Sin fotos en este filtro.</p>`;
+  ultFotos=l;pintarFotosVis();
   const [cab,...rows]=filasExcel(l);
   $("tTodo").innerHTML=n?`<thead><tr>${cab.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${/Fortalezas|Debilidades|Comentario/.test(cab[i])?"txt":""}">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody>`:`<tbody><tr><td class="vacio2">Sin visitas en este filtro.</td></tr></tbody>`;
 }
+// ---------- Fotos por visita (respeta los filtros de arriba + tipo de foto) ----------
+const TIPOS=[["fotos","Activo Postobón"],["fotosExhib","Exhibiciones adicionales"],["fotosPop","Material POP"]];
+let ultFotos=[],tipoFoto="",verFotos=20;
+function pintarFotosVis(){
+  const tipos=TIPOS.filter(([k])=>!tipoFoto||k===tipoFoto);
+  const vis=ultFotos.filter(d=>tipos.some(([k])=>(d[k]||[]).length));
+  const total=vis.reduce((s,d)=>s+tipos.reduce((a,[k])=>a+(d[k]||[]).length,0),0);
+  $("fotTot").textContent=vis.length?`${total} foto${total===1?"":"s"} en ${vis.length} visita${vis.length===1?"":"s"}`:"";
+  $("sFotos").innerHTML=vis.length?vis.slice(0,verFotos).map(d=>`<article class="visF"><div class="vh"><b>${esc(fmtF(fechaDe(d)))}</b><span>${esc(d.codigo)}${d.nombre?" · "+esc(d.nombre):""}</span><span>${esc(sedeDe(d))} · Zona ${esc(d.zona)} · ${esc(d.rep)}</span></div>`+
+    `<div class="tipos">`+tipos.filter(([k])=>(d[k]||[]).length).map(([k,t])=>`<div><h4>${t} (${d[k].length})</h4><div class="galeria2">${d[k].map((id,i)=>`<a href="${fotoUrl(id)}" target="_blank" rel="noopener"><img src="${fotoUrl(id)}" alt="${t} ${i+1} de ${esc(d.codigo)}" loading="lazy"></a>`).join("")}</div></div>`).join("")+`</div></article>`).join("")
+    :`<p class="vacio2">Sin fotos en este filtro.</p>`;
+  $("fotMas").hidden=vis.length<=verFotos;
+}
+$("fotTipo").addEventListener("click",e=>{const b=e.target.closest("[data-ft]");if(!b)return;tipoFoto=b.dataset.ft;verFotos=20;
+  document.querySelectorAll("[data-ft]").forEach(x=>x.setAttribute("aria-pressed",x===b));pintarFotosVis();});
+$("fotMas").onclick=()=>{verFotos+=20;pintarFotosVis();};
 $("copiar2").onclick=async()=>{try{await navigator.clipboard.writeText(filasExcel(filtrar()).map(f=>f.join("\t")).join("\n"));$("copiar2").textContent="¡Copiado!";setTimeout(()=>$("copiar2").textContent="Copiar para Excel",2000);}catch(e){$("copiar2").textContent="No se pudo copiar";}};
 
 // ---------- Pestañas ----------
