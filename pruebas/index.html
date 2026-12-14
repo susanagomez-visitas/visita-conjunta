@@ -85,6 +85,7 @@ button,.btn{min-height:44px;border:0;border-radius:999px;padding:0 22px;font-wei
 .infoCli h3{margin:0 0 6px;font-size:17px;color:var(--ink)}
 .infoCli dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px;margin:0;font-size:14px}
 .infoCli dt{color:var(--suave);font-weight:600}.infoCli dd{margin:0 0 4px;font-weight:700}
+.check .cant{width:84px;min-height:36px;padding:4px 8px;margin-left:6px;border-radius:8px;font-size:15px}
 .check input{width:20px;min-height:20px;height:20px;accent-color:var(--rojo);margin:0}
 .desp{border:2px solid var(--borde);border-radius:12px;margin-bottom:8px}
 .desp[open]{border-color:var(--azul)}
@@ -315,6 +316,7 @@ h3{margin:0 0 10px;font-size:16px;color:var(--azul-t)}
   </section>
 </div>
 
+<section id="secCant" hidden><h3>Cantidades del portafolio</h3><p class="nota" style="margin:-4px 0 10px">Suma de las cantidades anotadas en las visitas del filtro. "Con cantidad" cuenta solo las visitas donde se escribió un número.</p><div class="scroll"><table class="tabla grupo" id="tCant"></table></div></section>
 <section><h3>Por ciudad</h3><div class="scroll"><table class="tabla grupo" id="tCiudad"></table></div></section>
 <section><h3>Por representante</h3><div class="scroll"><table class="tabla grupo" id="tRep"></table></div></section>
 <section><h3>Por zona</h3><div class="scroll"><table class="tabla grupo" id="tZona"></table></div></section>
@@ -363,7 +365,7 @@ h3{margin:0 0 10px;font-size:16px;color:var(--azul-t)}
 const SB_URL="https://yrfmmpbmajaalcvdxmqr.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlyZm1tcGJtYWphYWxjdmR4bXFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwOTQxOTMsImV4cCI6MjExMjY3MDE5M30.VTuq9Qw9YatSxF-ZHJjiIm4okOrduiDFbpAOcAVanK0";
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
 // La copia en /pruebas/ usa su propia tabla y carpeta de fotos: nunca toca los datos reales
-const PRUEBAS=location.pathname.includes("/pruebas"),TABLA=PRUEBAS?"visitas_pruebas":"visitas",CARPETA=PRUEBAS?"pruebas/":"";
+window.PRUEBAS=location.pathname.includes("/pruebas");const PRUEBAS=window.PRUEBAS,TABLA=PRUEBAS?"visitas_pruebas":"visitas",CARPETA=PRUEBAS?"pruebas/":"";
 if(PRUEBAS)document.addEventListener("DOMContentLoaded",()=>{document.title+=" (pruebas)";
   document.querySelector("header h1").insertAdjacentHTML("afterend",'<p style="display:inline-block;background:#F5A400;color:#1a1a1a;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px">Página de pruebas · los datos no son reales</p>');});
 const filas=new Map();let avisar=null;
@@ -427,8 +429,9 @@ const conFoto={activo:()=>!!activoVal(),exhib:()=>!!exhibVal(),pop:()=>!!popVal(
 
 const aviso=(t,ok)=>{$("msg").style.color=ok?"var(--azul-t)":"var(--rojo)";$("msg").textContent=t;clearTimeout(aviso.t);aviso.t=setTimeout(()=>$("msg").textContent="",3500)};
 
-$("portafolio").innerHTML=PORT.map(([g,l])=>`<details class="desp"><summary><span>${g}</span><em data-cnt>0 de ${l.length}</em></summary><div class="checks">${l.map(i=>`<label class="check"><input type="checkbox" data-p="${esc(g+" "+i)}"> ${i}</label>`).join("")}</div></details>`).join("");
-const contarPort=()=>document.querySelectorAll(".desp").forEach(dt=>{const t=dt.querySelectorAll("[data-p]"),m=dt.querySelectorAll("[data-p]:checked").length;const e=dt.querySelector("[data-cnt]");e.textContent=`${m} de ${t.length}`;e.classList.toggle("ok",m>0);});
+$("portafolio").innerHTML=PORT.map(([g,l])=>`<details class="desp"><summary><span>${g}</span><em data-cnt>0 de ${l.length}</em></summary><div class="checks">${l.map(i=>`<label class="check"><input type="checkbox" data-p="${esc(g+" "+i)}"> ${i}${window.PRUEBAS?`<input type="number" class="cant" data-c="${esc(g+" "+i)}" min="0" step="1" inputmode="numeric" placeholder="Cant." aria-label="Cantidad de ${esc(g+" "+i)}" hidden>`:""}</label>`).join("")}</div></details>`).join("");
+// la cantidad solo aparece en pruebas y cuando el producto está marcado
+const contarPort=()=>document.querySelectorAll(".desp").forEach(dt=>{dt.querySelectorAll("[data-p]").forEach(x=>{const c=x.parentElement.querySelector(".cant");if(c){c.hidden=!x.checked;if(!x.checked)c.value="";}});const t=dt.querySelectorAll("[data-p]"),m=dt.querySelectorAll("[data-p]:checked").length;const e=dt.querySelector("[data-cnt]");e.textContent=`${m} de ${t.length}`;e.classList.toggle("ok",m>0);});
 $("portafolio").addEventListener("change",contarPort);
 const pintarEstrellas=()=>{$("estrellas").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-st="${n}" class="${n<=calif?"on":""}" aria-label="${n} de 5" aria-pressed="${n===calif}">★</button>`).join("");};
 $("estrellas").addEventListener("click",e=>{const n=+e.target.dataset.st;if(n){calif=calif===n?0:n;pintarEstrellas();}});
@@ -614,6 +617,11 @@ function stats(){
   $("sPort").innerHTML=n?PORT.map(([g,items])=>`<div class="gtit">${g}</div><div id="pp_${g.replace(/\W/g,"")}"></div>`).join(""):`<p class="vacio2">Sin visitas en este filtro.</p>`;
   if(n)PORT.forEach(([g,items])=>barras("pp_"+g.replace(/\W/g,""),items.map(i=>[i,pct(l.filter(d=>(d.portafolio||[]).includes(g+" "+i)).length,n)]),{alerta:50}));
   barras("sMat",n?[["Activo Postobón",pct(l.filter(d=>d.activo).length,n)],["Exhibición adicional",pct(l.filter(d=>d.exhib).length,n)],["POP actualizado",pct(l.filter(d=>d.pop==="si").length,n)]]:[]);
+  if(window.PRUEBAS){$("secCant").hidden=false;
+    const filas=PRODS.map(p=>{const con=l.filter(d=>(d.portafolio||[]).includes(p)),vals=l.map(d=>(d.cantidades||{})[p]).filter(v=>v!==undefined);const tot=vals.reduce((a,b)=>a+b,0);return[p,con.length,vals.length,tot,vals.length?tot/vals.length:null];});
+    $("tCant").innerHTML=`<thead><tr><th>Producto</th><th class="n">Visitas con el producto</th><th class="n">Con cantidad</th><th class="n">Cantidad total</th><th class="n">Promedio por visita</th></tr></thead><tbody>`+
+      filas.map(([p,c,n,t,pr])=>`<tr><td title="${esc(p)}">${esc(p.replace("Energizantes ",""))}</td><td class="n">${c}</td><td class="n">${n}</td><td class="n">${n?t.toLocaleString("es-CO"):"–"}</td><td class="n">${pr===null?"–":pr.toLocaleString("es-CO",{maximumFractionDigits:1})}</td></tr>`).join("")+
+      `<tr><td><b>Total</b></td><td class="n"></td><td class="n"></td><td class="n"><b>${filas.reduce((a,f)=>a+f[3],0).toLocaleString("es-CO")}</b></td><td class="n"></td></tr></tbody>`;}
   tablaGrupo("tCiudad",l,"sede","Ciudad");tablaGrupo("tRep",l,"rep","Representante");tablaGrupo("tZona",l,"zona","Zona");
   const coms=l.filter(d=>d.coment).slice(0,10);
   $("sCom").innerHTML=coms.length?coms.map(d=>`<div class="cm"><small>${esc(fmtF(fechaDe(d)))} · ${esc(d.codigo)} · ${esc(d.rep)}</small><p>${esc(d.coment)}</p></div>`).join(""):`<p class="vacio2">Sin comentarios en este filtro.</p>`;
@@ -660,6 +668,7 @@ $("form").addEventListener("submit",async e=>{
   const v=id=>$(id).value.trim();
   const r={sede,fecha:$("fecha").value||hoy(),codigo:v("codigo"),nombre:(guiaLista||[]).find(c=>c.codigo===v("codigo"))?.nombre||"",zona:v("zona"),rep:v("rep"),fort:v("fort"),deb:v("deb"),
     portafolio:[...document.querySelectorAll("[data-p]:checked")].map(x=>x.dataset.p),
+    cantidades:Object.fromEntries([...document.querySelectorAll(".cant:not([hidden])")].filter(c=>c.value!=="").map(c=>[c.dataset.c,Math.max(0,Math.round(+c.value))])),
     wsp:$("wsp").checked,app:$("app").checked,canCom:v("canCom"),
     activo:activoVal()==="si",activoResp:activoVal(),exhib:exhibVal()==="si",exhibResp:exhibVal(),pop:popVal(),coment:v("coment"),calif};
   if(!r.codigo||!r.zona||!r.rep) return aviso("Completa código, zona y representante");
@@ -685,6 +694,7 @@ $("cuerpo").addEventListener("click",e=>{
   if(ed){const d=datos.find(x=>x.id===ed);if(!d)return;limpiar();
     for(const k of ["codigo","zona","rep","fort","deb","canCom","coment"])$(k).value=d[k]||"";$("fecha").value=fechaDe(d);
     document.querySelectorAll("[data-p]").forEach(x=>x.checked=(d.portafolio||[]).includes(x.dataset.p));contarPort();
+    document.querySelectorAll(".cant").forEach(c=>{const v=(d.cantidades||{})[c.dataset.c];if(v!==undefined&&!c.hidden)c.value=v;});
     $("wsp").checked=!!d.wsp;$("app").checked=!!d.app;calif=d.calif||0;pintarEstrellas();
     document.querySelectorAll("[name=activo]").forEach(x=>x.checked=x.value===(d.activoResp||(d.activo?"si":"")));document.querySelectorAll("[name=exhib]").forEach(x=>x.checked=x.value===(d.exhibResp||(d.exhib?"si":"")));document.querySelectorAll("[name=pop]").forEach(x=>x.checked=x.value===d.pop);
     for(const [k,f] of [["activo","fotos"],["exhib","fotosExhib"],["pop","fotosPop"]]){document.querySelector(`[data-box=${k}]`).hidden=!conFoto[k]();F[k].g=[...(d[f]||[])];pintarFotos(k);}
@@ -695,7 +705,7 @@ $("cuerpo").addEventListener("click",e=>{
     $("detTit").textContent=`${d.codigo} · ${d.sede||"Zarzal"} · ${fechaDe(d)}`;
     const sn=b=>b?"Sí":"No";
     const filas=[["Cliente",d.nombre],["Zona",d.zona],["Representante",d.rep],["Fortalezas",d.fort],["Debilidades",d.deb],
-      ["Portafolio",(d.portafolio||[]).join(", ")||"Ninguno"],["WhatsApp",sn(d.wsp)],["App",sn(d.app)],["Canales: comentario",d.canCom],
+      ["Portafolio",(d.portafolio||[]).map(p=>(d.cantidades||{})[p]!==undefined?`${p} (${d.cantidades[p]})`:p).join(", ")||"Ninguno"],["WhatsApp",sn(d.wsp)],["App",sn(d.app)],["Canales: comentario",d.canCom],
       ["Activo Postobón",sn(d.activo)],["Exhibiciones adicionales",sn(d.exhib)],["Material POP",d.pop==="si"?"Actualizado":d.pop==="no"?"No actualizado":""],["Comentarios y compromisos",d.coment],["Calificación",d.calif?d.calif+" de 5":"Sin calificar"]];
     $("detBody").innerHTML=`<dl>${filas.filter(f=>f[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`
       +(d.fotos?.length?`<h3 style="margin-top:14px">Fotos del activo</h3>${galeria(d.fotos)}`:"")
@@ -710,7 +720,7 @@ $("si").onclick=async()=>{$("dlg").close();try{await db.doc("clientes/"+borrarId
 function filasExcel(l){
   const lim=s=>String(s??"").replace(/\s+/g," ");const sn=b=>b?"Sí":"No";
   const cab=["Fecha","Ciudad","Código de cliente","Nombre del cliente","Zona","Representante de ventas","Fortalezas","Debilidades",...PRODS,"WhatsApp","App","Comentario canales","Activo Postobón","Exhibiciones adicionales","Material POP actualizado","Fotos","Comentarios y compromisos","Calificación"];
-  return [cab,...l.map(d=>[fechaDe(d),sedeDe(d),d.codigo,d.nombre||"",d.zona,d.rep,lim(d.fort),lim(d.deb),...PRODS.map(p=>sn((d.portafolio||[]).includes(p))),sn(d.wsp),sn(d.app),lim(d.canCom),sn(d.activo),sn(d.exhib),d.pop==="si"?"Sí":d.pop==="no"?"No":"",nFotos(d),lim(d.coment),d.calif||""])];
+  return [cab,...l.map(d=>[fechaDe(d),sedeDe(d),d.codigo,d.nombre||"",d.zona,d.rep,lim(d.fort),lim(d.deb),...PRODS.map(p=>(d.cantidades||{})[p]!==undefined?d.cantidades[p]:sn((d.portafolio||[]).includes(p))),sn(d.wsp),sn(d.app),lim(d.canCom),sn(d.activo),sn(d.exhib),d.pop==="si"?"Sí":d.pop==="no"?"No":"",nFotos(d),lim(d.coment),d.calif||""])];
 }
 $("copiar").onclick=async()=>{
   try{await navigator.clipboard.writeText(filasExcel(datos.filter(deSede)).map(f=>f.join("\t")).join("\n"));aviso("Copiado: pégalo en Excel",true);}catch(e){aviso("No se pudo copiar");}
