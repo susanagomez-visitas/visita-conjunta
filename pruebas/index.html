@@ -157,8 +157,8 @@ button,.btn{min-height:44px;border:0;border-radius:999px;padding:0 22px;font-wei
       <div class="fbox" data-box="exhib" hidden></div>
     </fieldset>
 
-    <fieldset><legend>Sticker de servicio al cliente (SAC)</legend>
-      <div class="checks" role="radiogroup" aria-label="Tiene sticker de servicio al cliente SAC">
+    <fieldset><legend>Sticker de servicio al cliente (SAC) actualizado</legend>
+      <div class="checks" role="radiogroup" aria-label="Sticker de servicio al cliente SAC actualizado">
         <label class="check"><input type="radio" name="sac" value="si"> Sí</label>
         <label class="check"><input type="radio" name="sac" value="no"> No</label>
       </div>
@@ -212,7 +212,7 @@ dialog dt{font-weight:700;color:var(--azul-t)}dialog dd{margin:0;white-space:pre
     <button class="azul" id="copiar" type="button">Copiar para Excel</button>
   </div>
   <table class="stack">
-    <thead><tr><th>Fecha</th><th>Código</th><th>Zona</th><th>Representante</th><th>Portafolio</th><th>Activo</th><th>Exhibición</th><th>SAC</th><th>POP</th><th>Calificación</th><th>Acciones</th></tr></thead>
+    <thead><tr><th>Fecha</th><th>Código</th><th>Zona</th><th>Representante</th><th>Portafolio</th><th>Activo</th><th>Exhibición</th><th>SAC actualizado</th><th>POP</th><th>Calificación</th><th>Acciones</th></tr></thead>
     <tbody id="cuerpo"><tr><td colspan="11" class="vacio">Cargando clientes…</td></tr></tbody>
   </table>
   <div class="cont" id="cont"></div>
@@ -295,7 +295,7 @@ h3{margin:0 0 10px;font-size:16px;color:var(--azul-t)}
   <div class="kpi"><b id="sCob">–</b><span>cobertura de portafolio</span></div>
   <div class="kpi"><b id="sAct">–</b><span>con activo Postobón</span></div>
   <div class="kpi"><b id="sExh">–</b><span>con exhibición adicional</span></div>
-  <div class="kpi"><b id="sSac">–</b><span>con sticker SAC</span></div>
+  <div class="kpi"><b id="sSac">–</b><span>con SAC actualizado</span></div>
   <div class="kpi"><b id="sPop">–</b><span>POP sin actualizar</span></div>
   <div class="kpi"><b id="sFot">0</b><span>fotos</span></div>
 </div>
@@ -628,7 +628,7 @@ function stats(){
   graficas(l);
   $("sPort").innerHTML=n?PORT.map(([g,items])=>`<div class="gtit">${g}</div><div id="pp_${g.replace(/\W/g,"")}"></div>`).join(""):`<p class="vacio2">Sin visitas en este filtro.</p>`;
   if(n)PORT.forEach(([g,items])=>barras("pp_"+g.replace(/\W/g,""),items.map(i=>[i,pct(l.filter(d=>(d.portafolio||[]).includes(g+" "+i)).length,n)]),{alerta:50}));
-  barras("sMat",n?[["Activo Postobón",pct(l.filter(d=>d.activo).length,n)],["Exhibición adicional",pct(l.filter(d=>d.exhib).length,n)],["Sticker SAC",pct(l.filter(d=>d.sac).length,n)],["POP actualizado",pct(l.filter(d=>d.pop==="si").length,n)]]:[]);
+  barras("sMat",n?[["Activo Postobón",pct(l.filter(d=>d.activo).length,n)],["Exhibición adicional",pct(l.filter(d=>d.exhib).length,n)],["SAC actualizado",pct(l.filter(d=>d.sac).length,n)],["POP actualizado",pct(l.filter(d=>d.pop==="si").length,n)]]:[]);
   {$("secCant").hidden=false;
     const filas=PRODS.map(p=>{const con=l.filter(d=>(d.portafolio||[]).includes(p)),vals=l.map(d=>(d.cantidades||{})[p]).filter(v=>v!==undefined);const tot=vals.reduce((a,b)=>a+b,0);return[p,con.length,vals.length,tot,vals.length?tot/vals.length:null];});
     $("tCant").innerHTML=`<thead><tr><th>Producto</th><th class="n">Visitas con el producto</th><th class="n">Con cantidad</th><th class="n">Cantidad total</th><th class="n">Promedio por visita</th></tr></thead><tbody>`+
@@ -718,7 +718,7 @@ $("cuerpo").addEventListener("click",e=>{
     const sn=b=>b?"Sí":"No";
     const filas=[["Cliente",d.nombre],["Zona",d.zona],["Representante",d.rep],["Fortalezas",d.fort],["Debilidades",d.deb],
       ["Portafolio",(d.portafolio||[]).map(p=>(d.cantidades||{})[p]!==undefined?`${p} (${d.cantidades[p]})`:p).join(", ")||"Ninguno"],["WhatsApp",sn(d.wsp)],["App",sn(d.app)],["Canales: comentario",d.canCom],
-      ["Activo Postobón",sn(d.activo)],["Exhibiciones adicionales",sn(d.exhib)],["Sticker SAC",d.sacResp?sn(d.sac):""],["Material POP",d.pop==="si"?"Actualizado":d.pop==="no"?"No actualizado":""],["Comentarios y compromisos",d.coment],["Calificación",d.calif?d.calif+" de 5":"Sin calificar"]];
+      ["Activo Postobón",sn(d.activo)],["Exhibiciones adicionales",sn(d.exhib)],["Sticker SAC actualizado",d.sacResp?sn(d.sac):""],["Material POP",d.pop==="si"?"Actualizado":d.pop==="no"?"No actualizado":""],["Comentarios y compromisos",d.coment],["Calificación",d.calif?d.calif+" de 5":"Sin calificar"]];
     $("detBody").innerHTML=`<dl>${filas.filter(f=>f[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`
       +(d.fotos?.length?`<h3 style="margin-top:14px">Fotos del activo</h3>${galeria(d.fotos)}`:"")
       +(d.fotosExhib?.length?`<h3 style="margin-top:14px">Fotos de exhibiciones</h3>${galeria(d.fotosExhib)}`:"")
@@ -732,7 +732,7 @@ $("si").onclick=async()=>{$("dlg").close();try{await db.doc("clientes/"+borrarId
 
 function filasExcel(l){
   const lim=s=>String(s??"").replace(/\s+/g," ");const sn=b=>b?"Sí":"No";
-  const cab=["Fecha","Ciudad","Código de cliente","Nombre del cliente","Zona","Representante de ventas","Fortalezas","Debilidades",...PRODS,"WhatsApp","App","Comentario canales","Activo Postobón","Exhibiciones adicionales","Sticker SAC","Material POP actualizado","Fotos","Comentarios y compromisos","Calificación"];
+  const cab=["Fecha","Ciudad","Código de cliente","Nombre del cliente","Zona","Representante de ventas","Fortalezas","Debilidades",...PRODS,"WhatsApp","App","Comentario canales","Activo Postobón","Exhibiciones adicionales","Sticker SAC actualizado","Material POP actualizado","Fotos","Comentarios y compromisos","Calificación"];
   return [cab,...l.map(d=>[fechaDe(d),sedeDe(d),d.codigo,d.nombre||"",d.zona,d.rep,lim(d.fort),lim(d.deb),...PRODS.map(p=>(d.cantidades||{})[p]!==undefined?d.cantidades[p]:sn((d.portafolio||[]).includes(p))),sn(d.wsp),sn(d.app),lim(d.canCom),sn(d.activo),sn(d.exhib),d.sacResp?sn(d.sac):"",d.pop==="si"?"Sí":d.pop==="no"?"No":"",nFotos(d),lim(d.coment),d.calif||""])];
 }
 $("copiar").onclick=async()=>{
