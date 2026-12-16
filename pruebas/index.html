@@ -464,7 +464,7 @@ for(const k of ["activo","exhib","sac","pop"]){
   const box=document.querySelector(`[data-box=${k}]`);
   box.innerHTML=`<div class="acc" style="margin:0"><label class="btn rojo" for="f_${k}" style="color:#fff;margin:0">Tomar foto</label><label class="btn linea" for="g_${k}" style="margin:0">Galería o archivos</label></div><input type="file" id="f_${k}" accept="image/*" capture="environment" multiple><input type="file" id="g_${k}" accept="image/*" multiple><p class="nota fnota">Toma fotos con la cámara o elígelas de la galería (en el PC, de tus archivos). Se suben al guardar.</p><div class="fotos" id="fotos_${k}"></div>`;
   document.querySelectorAll("[name="+k+"]").forEach(x=>x.addEventListener("change",()=>box.hidden=!conFoto[k]()));
-  const agregar=async e=>{for(const f of e.target.files){if(!f.type.startsWith("image/"))continue;const b=await comprimir(f);F[k].n.push({blob:b,url:URL.createObjectURL(b)});}e.target.value="";pintarFotos(k);};
+  const agregar=async e=>{for(const f of e.target.files){if(!f.type.startsWith("image/"))continue;const b=await comprimir(f);F[k].n.push({blob:b,url:URL.createObjectURL(b)});}e.target.value="";pintarFotos(k);guardarBorrador();};
   $("f_"+k).addEventListener("change",agregar);$("g_"+k).addEventListener("change",agregar);
   $("fotos_"+k).addEventListener("click",e=>{const g=e.target.dataset.qg,n=e.target.dataset.qn;
     if(g!==undefined)F[k].g.splice(+g,1);
@@ -479,8 +479,8 @@ function pintarFotos(k){
 async function comprimir(file){
   try{const img=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(img.width,img.height));
     const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
-    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.82));
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);img.close();
+    const b=await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.82));c.width=c.height=0;return b;
   }catch(e){return file;}
 }
 
@@ -682,10 +682,43 @@ function ruta(){
 window.addEventListener("hashchange",ruta);
 $("portBtns").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){catSel=b.dataset.cat||null;grafPort();}});
 
+// ---------- Borrador automático: si el navegador recarga la página (p. ej. al abrir la cámara), la visita se recupera ----------
+const BKEY="vc_borrador_"+(window.PRUEBAS?"p":"n");
+let restaurando=false,tBorr;
+function idb(){return new Promise((res,rej)=>{const q=indexedDB.open("visita-conjunta",1);q.onupgradeneeded=()=>q.result.createObjectStore("fotos");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+async function idbSet(k,v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction("fotos","readwrite");t.objectStore("fotos").put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error);});}catch(e){}}
+async function idbGet(k){try{const d=await idb();return await new Promise(res=>{const q=d.transaction("fotos").objectStore("fotos").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);});}catch(e){return null;}}
+function estadoForm(){const f=$("form"),o={sede,editando,calif,campos:{},radios:{},port:[],cant:{},g:{}};
+  f.querySelectorAll("input[id],textarea[id]").forEach(x=>{if(x.type!=="file")o.campos[x.id]=x.type==="checkbox"?x.checked:x.value;});
+  f.querySelectorAll("input[type=radio]:checked").forEach(x=>o.radios[x.name]=x.value);
+  o.port=[...f.querySelectorAll("[data-p]:checked")].map(x=>x.dataset.p);
+  f.querySelectorAll(".cant").forEach(c=>{if(c.value!=="")o.cant[c.dataset.c]=c.value;});
+  for(const k in F)o.g[k]=F[k].g;return o;}
+const hayDatos=o=>Object.entries(o.campos).some(([k,v])=>k!=="fecha"&&v)||Object.keys(o.radios).length||o.port.length||o.calif||Object.values(F).some(x=>x.n.length||x.g.length);
+function guardarBorrador(){if(restaurando)return;clearTimeout(tBorr);tBorr=setTimeout(async()=>{if(restaurando)return;const o=estadoForm();
+  try{if(hayDatos(o))localStorage.setItem(BKEY,JSON.stringify(o));else localStorage.removeItem(BKEY);}catch(e){}
+  await idbSet(BKEY,hayDatos(o)?Object.entries(F).flatMap(([k,x])=>x.n.map(f=>({k,blob:f.blob}))):[]);},400);}
+async function restaurarBorrador(){let o=null;try{o=JSON.parse(localStorage.getItem(BKEY)||"null");}catch(e){}if(!o)return;
+  restaurando=true;clearTimeout(tBorr);
+  if(o.sede&&o.sede!==sede)ponerSede(o.sede);
+  const f=$("form");
+  for(const [id,v] of Object.entries(o.campos)){const x=document.getElementById(id);if(x)x.type==="checkbox"?x.checked=v:x.value=v;}
+  f.querySelectorAll("input[type=radio]").forEach(x=>x.checked=o.radios[x.name]===x.value);
+  f.querySelectorAll("[data-p]").forEach(x=>x.checked=o.port.includes(x.dataset.p));contarPort();
+  f.querySelectorAll(".cant").forEach(c=>{if(o.cant[c.dataset.c]!==undefined&&!c.hidden)c.value=o.cant[c.dataset.c];});
+  calif=o.calif||0;pintarEstrellas();
+  const pend=(await idbGet(BKEY))||[];
+  for(const k in F){F[k].g=o.g?.[k]||[];F[k].n=pend.filter(p=>p.k===k).map(p=>({blob:p.blob,url:URL.createObjectURL(p.blob)}));document.querySelector(`[data-box=${k}]`).hidden=!conFoto[k]();pintarFotos(k);}
+  if(o.editando){editando=o.editando;$("guardar").textContent="Actualizar";$("tit").textContent="Editar visita conjunta";$("cancelar").hidden=false;}
+  restaurando=false;aviso("Recuperamos la visita que estabas llenando",true);}
+$("form").addEventListener("input",guardarBorrador);$("form").addEventListener("change",guardarBorrador);
+$("estrellas").addEventListener("click",guardarBorrador);$("form").addEventListener("click",e=>{if(e.target.closest(".fotos button"))guardarBorrador();});
+
 function limpiar(){
   $("form").reset();contarPort();$("fecha").value=hoy();editando=null;calif=0;pintarEstrellas();
   $("guardar").textContent="Guardar";$("tit").textContent="Nueva visita conjunta";$("cancelar").hidden=true;$("infoCli").hidden=true;
   for(const k in F){F[k].n.forEach(f=>URL.revokeObjectURL(f.url));F[k]={g:[],n:[]};document.querySelector(`[data-box=${k}]`).hidden=true;pintarFotos(k);}
+  guardarBorrador();
 }
 
 $("form").addEventListener("submit",async e=>{
@@ -818,7 +851,7 @@ const timer=setTimeout(()=>est("Sin conexión con la base de datos","#D60078"),1
 claude.use("assets").then(a=>{assets=a;if(!a)document.querySelectorAll(".fnota").forEach(n=>n.textContent="Tu acceso no permite subir fotos; pide permiso a quien administra la página.");}).catch(()=>{});
 claude.use("db").then(d=>{
   if(!d){clearTimeout(timer);est("Inicia sesión para ver y guardar clientes","#D60078");$("cuerpo").innerHTML=`<tr><td colspan="11" class="vacio">Necesitas iniciar sesión.</td></tr>`;return;}
-  db=d;$("guardar").disabled=false;ponerSede(sede);
+  db=d;$("guardar").disabled=false;ponerSede(sede);restaurarBorrador();
   db.collection("clientes").onSnapshot(s=>{
     clearTimeout(timer);est("En línea · datos compartidos");
     datos=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>fechaDe(b).localeCompare(fechaDe(a))||creadoDe(b)-creadoDe(a));
