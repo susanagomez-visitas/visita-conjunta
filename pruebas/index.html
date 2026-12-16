@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visita conjunta</title>
-<meta name="claude:search" content="Formulario de visita conjunta a clientes con pestaña de estadísticas en línea y compartido. Se elige la ciudad, Zarzal o Buenaventura, y se registra código de cliente, zona, representante de ventas, fortalezas y debilidades, portafolio infaltable, canales digitales, activo, exhibiciones, sticker SAC y material POP con fotos, comentarios y compromisos y una calificación. La pestaña de estadísticas filtra por ciudad, fechas, zona y representante, con cobertura de portafolio, calificación, tablas y fotos. Diseño rojo, azul y blanco, parecido a un CRM o checklist de ventas.">
+<meta name="claude:search" content="Formulario de visita conjunta a clientes con pestaña de estadísticas en línea y compartido. Se elige la ciudad, Zarzal o Buenaventura, y se registra código de cliente, zona, representante de ventas, fortalezas y debilidades, portafolio infaltable, canales digitales, activo, exhibiciones, sticker SAC, café, alimentos y material POP con fotos, comentarios y compromisos y una calificación. La pestaña de estadísticas filtra por ciudad, fechas, zona y representante, con cobertura de portafolio, calificación, tablas y fotos. Diseño rojo, azul y blanco, parecido a un CRM o checklist de ventas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,700;0,800;1,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -173,6 +173,15 @@ button,.btn{min-height:44px;border:0;border-radius:999px;padding:0 22px;font-wei
       <div class="fbox" data-box="pop" hidden></div>
     </fieldset>
 
+    <fieldset><legend>Café y alimentos</legend>
+      <div class="grid">
+        <div><b style="display:block;font-size:14px;color:var(--azul-t);margin-bottom:6px">Café</b>
+          <div class="checks" role="radiogroup" aria-label="Café"><label class="check"><input type="radio" name="cafe" value="si"> Sí</label><label class="check"><input type="radio" name="cafe" value="no"> No</label></div></div>
+        <div><b style="display:block;font-size:14px;color:var(--azul-t);margin-bottom:6px">Alimentos</b>
+          <div class="checks" role="radiogroup" aria-label="Alimentos"><label class="check"><input type="radio" name="alim" value="si"> Sí</label><label class="check"><input type="radio" name="alim" value="no"> No</label></div></div>
+      </div>
+    </fieldset>
+
     <fieldset><legend>Comentarios y compromisos</legend>
       <textarea id="coment" rows="3" aria-label="Comentarios y compromisos" placeholder="Qué se habló y qué quedó comprometido"></textarea>
     </fieldset>
@@ -263,6 +272,9 @@ h3{margin:0 0 10px;font-size:16px;color:var(--azul-t)}
 .visF .vh span{font-size:13px;color:var(--suave)}
 .visF h4{margin:8px 0 6px;font-size:13px;color:var(--ink)}
 .visF .tipos{display:flex;flex-wrap:wrap;gap:4px 28px}
+.ftag{position:relative;display:block}
+.ftag .tag{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:var(--azul);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.ftag .t-fotosExhib{background:var(--btn)}.ftag .t-fotosSac{background:#00897b}.ftag .t-fotosPop{background:var(--rojo)}
 .visF .galeria2{display:flex;flex-wrap:wrap;gap:8px}.visF .galeria2 img{width:110px;height:110px;margin:0}
 .galeria2{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .galeria2 a{text-decoration:none;color:var(--ink);font-size:13px}
@@ -417,7 +429,7 @@ window.guia={
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PORT=[["Gaseosas",["2.5 L","1.75 L","1.25 L","350 ml","250 ml"]],["Jugos Hit",["500 ml","Litro"]],["Hidratantes",["Gatorade","Gatorlit","Squash"]],["Energizantes Speed Max",["310 ml","250 ml"]],["Aguas",["PET 600 ml","PET 300 ml","PET litro"]]];
+const PORT=[["Gaseosas",["2.5 L","1.75 L","1.25 L","350 ml","250 ml"]],["Jugos Hit",["500 ml","Litro","PET 300 ml"]],["Hidratantes",["Gatorade","Gatorlit","Squash"]],["Energizantes Speed Max",["310 ml","250 ml"]],["Aguas",["PET 600 ml","PET 300 ml","PET litro"]]];
 const PRODS=PORT.flatMap(([g,l])=>l.map(i=>g+" "+i));
 let db=null,assets=null,datos=[],editando=null,borrarId=null,sede="Zarzal",calif=0;
 const F={activo:{g:[],n:[]},exhib:{g:[],n:[]},sac:{g:[],n:[]},pop:{g:[],n:[]}}; // g: ids subidos, n: {blob,url} pendientes
@@ -628,7 +640,7 @@ function stats(){
   graficas(l);
   $("sPort").innerHTML=n?PORT.map(([g,items])=>`<div class="gtit">${g}</div><div id="pp_${g.replace(/\W/g,"")}"></div>`).join(""):`<p class="vacio2">Sin visitas en este filtro.</p>`;
   if(n)PORT.forEach(([g,items])=>barras("pp_"+g.replace(/\W/g,""),items.map(i=>[i,pct(l.filter(d=>(d.portafolio||[]).includes(g+" "+i)).length,n)]),{alerta:50}));
-  barras("sMat",n?[["Activo Postobón",pct(l.filter(d=>d.activo).length,n)],["Exhibición adicional",pct(l.filter(d=>d.exhib).length,n)],["SAC actualizado",pct(l.filter(d=>d.sac).length,n)],["POP actualizado",pct(l.filter(d=>d.pop==="si").length,n)]]:[]);
+  barras("sMat",n?[["Activo Postobón",pct(l.filter(d=>d.activo).length,n)],["Exhibición adicional",pct(l.filter(d=>d.exhib).length,n)],["SAC actualizado",pct(l.filter(d=>d.sac).length,n)],["Café",pct(l.filter(d=>d.cafe==="si").length,n)],["Alimentos",pct(l.filter(d=>d.alimentos==="si").length,n)],["POP actualizado",pct(l.filter(d=>d.pop==="si").length,n)]]:[]);
   {$("secCant").hidden=false;
     const filas=PRODS.map(p=>{const con=l.filter(d=>(d.portafolio||[]).includes(p)),vals=l.map(d=>(d.cantidades||{})[p]).filter(v=>v!==undefined);const tot=vals.reduce((a,b)=>a+b,0);return[p,con.length,vals.length,tot,vals.length?tot/vals.length:null];});
     $("tCant").innerHTML=`<thead><tr><th>Producto</th><th class="n">Visitas con el producto</th><th class="n">Con cantidad</th><th class="n">Cantidad total</th><th class="n">Promedio por visita</th></tr></thead><tbody>`+
@@ -642,6 +654,7 @@ function stats(){
   $("tTodo").innerHTML=n?`<thead><tr>${cab.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${/Fortalezas|Debilidades|Comentario/.test(cab[i])?"txt":""}">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody>`:`<tbody><tr><td class="vacio2">Sin visitas en este filtro.</td></tr></tbody>`;
 }
 // ---------- Fotos por visita (respeta los filtros de arriba + tipo de foto) ----------
+const ETQ={fotos:"Activo",fotosExhib:"Exhibición",fotosSac:"SAC",fotosPop:"POP"};
 const TIPOS=[["fotos","Activo Postobón"],["fotosExhib","Exhibiciones adicionales"],["fotosSac","Sticker SAC"],["fotosPop","Material POP"]];
 let ultFotos=[],tipoFoto="",verFotos=20;
 function pintarFotosVis(){
@@ -650,7 +663,7 @@ function pintarFotosVis(){
   const total=vis.reduce((s,d)=>s+tipos.reduce((a,[k])=>a+(d[k]||[]).length,0),0);
   $("fotTot").textContent=vis.length?`${total} foto${total===1?"":"s"} en ${vis.length} visita${vis.length===1?"":"s"}`:"";
   $("sFotos").innerHTML=vis.length?vis.slice(0,verFotos).map(d=>`<article class="visF"><div class="vh"><b>${esc(fmtF(fechaDe(d)))}</b><span>${esc(d.codigo)}${d.nombre?" · "+esc(d.nombre):""}</span><span>${esc(sedeDe(d))} · Zona ${esc(d.zona)} · ${esc(d.rep)}</span></div>`+
-    `<div class="tipos">`+tipos.filter(([k])=>(d[k]||[]).length).map(([k,t])=>`<div><h4>${t} (${d[k].length})</h4><div class="galeria2">${d[k].map((id,i)=>`<a href="${fotoUrl(id)}" target="_blank" rel="noopener"><img src="${fotoUrl(id)}" alt="${t} ${i+1} de ${esc(d.codigo)}" loading="lazy"></a>`).join("")}</div></div>`).join("")+`</div></article>`).join("")
+    `<div class="tipos">`+tipos.filter(([k])=>(d[k]||[]).length).map(([k,t])=>`<div><h4>${t} (${d[k].length})</h4><div class="galeria2">${d[k].map((id,i)=>`<a class="ftag" href="${fotoUrl(id)}" target="_blank" rel="noopener"><img src="${fotoUrl(id)}" alt="${t} ${i+1} de ${esc(d.codigo)}" loading="lazy"><span class="tag t-${k}">${ETQ[k]}</span></a>`).join("")}</div></div>`).join("")+`</div></article>`).join("")
     :`<p class="vacio2">Sin fotos en este filtro.</p>`;
   $("fotMas").hidden=vis.length<=verFotos;
 }
@@ -682,7 +695,7 @@ $("form").addEventListener("submit",async e=>{
     portafolio:[...document.querySelectorAll("[data-p]:checked")].map(x=>x.dataset.p),
     cantidades:Object.fromEntries([...document.querySelectorAll(".cant:not([hidden])")].filter(c=>c.value!=="").map(c=>[c.dataset.c,Math.max(0,Math.round(+c.value))])),
     wsp:$("wsp").checked,app:$("app").checked,canCom:v("canCom"),
-    activo:activoVal()==="si",activoResp:activoVal(),exhib:exhibVal()==="si",exhibResp:exhibVal(),sac:sacVal()==="si",sacResp:sacVal(),pop:popVal(),coment:v("coment"),calif};
+    activo:activoVal()==="si",activoResp:activoVal(),exhib:exhibVal()==="si",exhibResp:exhibVal(),sac:sacVal()==="si",sacResp:sacVal(),cafe:document.querySelector("[name=cafe]:checked")?.value||"",alimentos:document.querySelector("[name=alim]:checked")?.value||"",pop:popVal(),coment:v("coment"),calif};
   if(!r.codigo||!r.zona||!r.rep) return aviso("Completa código, zona y representante");
   const id=editando||nuevoId();
   const pend=Object.keys(F).reduce((s,k)=>s+(conFoto[k]()?F[k].n.length:0),0);
@@ -708,7 +721,7 @@ $("cuerpo").addEventListener("click",e=>{
     document.querySelectorAll("[data-p]").forEach(x=>x.checked=(d.portafolio||[]).includes(x.dataset.p));contarPort();
     document.querySelectorAll(".cant").forEach(c=>{const v=(d.cantidades||{})[c.dataset.c];if(v!==undefined&&!c.hidden)c.value=v;});
     $("wsp").checked=!!d.wsp;$("app").checked=!!d.app;calif=d.calif||0;pintarEstrellas();
-    document.querySelectorAll("[name=activo]").forEach(x=>x.checked=x.value===(d.activoResp||(d.activo?"si":"")));document.querySelectorAll("[name=exhib]").forEach(x=>x.checked=x.value===(d.exhibResp||(d.exhib?"si":"")));document.querySelectorAll("[name=sac]").forEach(x=>x.checked=x.value===(d.sacResp||""));document.querySelectorAll("[name=pop]").forEach(x=>x.checked=x.value===d.pop);
+    document.querySelectorAll("[name=activo]").forEach(x=>x.checked=x.value===(d.activoResp||(d.activo?"si":"")));document.querySelectorAll("[name=exhib]").forEach(x=>x.checked=x.value===(d.exhibResp||(d.exhib?"si":"")));document.querySelectorAll("[name=cafe]").forEach(x=>x.checked=x.value===(d.cafe||""));document.querySelectorAll("[name=alim]").forEach(x=>x.checked=x.value===(d.alimentos||""));document.querySelectorAll("[name=sac]").forEach(x=>x.checked=x.value===(d.sacResp||""));document.querySelectorAll("[name=pop]").forEach(x=>x.checked=x.value===d.pop);
     for(const [k,f] of [["activo","fotos"],["exhib","fotosExhib"],["sac","fotosSac"],["pop","fotosPop"]]){document.querySelector(`[data-box=${k}]`).hidden=!conFoto[k]();F[k].g=[...(d[f]||[])];pintarFotos(k);}
     editando=ed;$("guardar").textContent="Actualizar";$("tit").textContent="Editar visita conjunta";$("cancelar").hidden=false;
     window.scrollTo({top:0,behavior:"smooth"});$("codigo").focus();}
@@ -718,7 +731,7 @@ $("cuerpo").addEventListener("click",e=>{
     const sn=b=>b?"Sí":"No";
     const filas=[["Cliente",d.nombre],["Zona",d.zona],["Representante",d.rep],["Fortalezas",d.fort],["Debilidades",d.deb],
       ["Portafolio",(d.portafolio||[]).map(p=>(d.cantidades||{})[p]!==undefined?`${p} (${d.cantidades[p]})`:p).join(", ")||"Ninguno"],["WhatsApp",sn(d.wsp)],["App",sn(d.app)],["Canales: comentario",d.canCom],
-      ["Activo Postobón",sn(d.activo)],["Exhibiciones adicionales",sn(d.exhib)],["Sticker SAC actualizado",d.sacResp?sn(d.sac):""],["Material POP",d.pop==="si"?"Actualizado":d.pop==="no"?"No actualizado":""],["Comentarios y compromisos",d.coment],["Calificación",d.calif?d.calif+" de 5":"Sin calificar"]];
+      ["Activo Postobón",sn(d.activo)],["Exhibiciones adicionales",sn(d.exhib)],["Sticker SAC actualizado",d.sacResp?sn(d.sac):""],["Café",d.cafe?sn(d.cafe==="si"):""],["Alimentos",d.alimentos?sn(d.alimentos==="si"):""],["Material POP",d.pop==="si"?"Actualizado":d.pop==="no"?"No actualizado":""],["Comentarios y compromisos",d.coment],["Calificación",d.calif?d.calif+" de 5":"Sin calificar"]];
     $("detBody").innerHTML=`<dl>${filas.filter(f=>f[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`
       +(d.fotos?.length?`<h3 style="margin-top:14px">Fotos del activo</h3>${galeria(d.fotos)}`:"")
       +(d.fotosExhib?.length?`<h3 style="margin-top:14px">Fotos de exhibiciones</h3>${galeria(d.fotosExhib)}`:"")
@@ -732,8 +745,8 @@ $("si").onclick=async()=>{$("dlg").close();try{await db.doc("clientes/"+borrarId
 
 function filasExcel(l){
   const lim=s=>String(s??"").replace(/\s+/g," ");const sn=b=>b?"Sí":"No";
-  const cab=["Fecha","Ciudad","Código de cliente","Nombre del cliente","Zona","Representante de ventas","Fortalezas","Debilidades",...PRODS,"WhatsApp","App","Comentario canales","Activo Postobón","Exhibiciones adicionales","Sticker SAC actualizado","Material POP actualizado","Fotos","Comentarios y compromisos","Calificación"];
-  return [cab,...l.map(d=>[fechaDe(d),sedeDe(d),d.codigo,d.nombre||"",d.zona,d.rep,lim(d.fort),lim(d.deb),...PRODS.map(p=>(d.cantidades||{})[p]!==undefined?d.cantidades[p]:sn((d.portafolio||[]).includes(p))),sn(d.wsp),sn(d.app),lim(d.canCom),sn(d.activo),sn(d.exhib),d.sacResp?sn(d.sac):"",d.pop==="si"?"Sí":d.pop==="no"?"No":"",nFotos(d),lim(d.coment),d.calif||""])];
+  const cab=["Fecha","Ciudad","Código de cliente","Nombre del cliente","Zona","Representante de ventas","Fortalezas","Debilidades",...PRODS,"WhatsApp","App","Comentario canales","Activo Postobón","Exhibiciones adicionales","Sticker SAC actualizado","Café","Alimentos","Material POP actualizado","Fotos","Comentarios y compromisos","Calificación"];
+  return [cab,...l.map(d=>[fechaDe(d),sedeDe(d),d.codigo,d.nombre||"",d.zona,d.rep,lim(d.fort),lim(d.deb),...PRODS.map(p=>(d.cantidades||{})[p]!==undefined?d.cantidades[p]:sn((d.portafolio||[]).includes(p))),sn(d.wsp),sn(d.app),lim(d.canCom),sn(d.activo),sn(d.exhib),d.sacResp?sn(d.sac):"",d.cafe?sn(d.cafe==="si"):"",d.alimentos?sn(d.alimentos==="si"):"",d.pop==="si"?"Sí":d.pop==="no"?"No":"",nFotos(d),lim(d.coment),d.calif||""])];
 }
 $("copiar").onclick=async()=>{
   try{await navigator.clipboard.writeText(filasExcel(datos.filter(deSede)).map(f=>f.join("\t")).join("\n"));aviso("Copiado: pégalo en Excel",true);}catch(e){aviso("No se pudo copiar");}
