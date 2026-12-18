@@ -162,7 +162,6 @@ button,.btn{min-height:44px;border:0;border-radius:999px;padding:0 22px;font-wei
         <label class="check"><input type="radio" name="sac" value="si"> Sí</label>
         <label class="check"><input type="radio" name="sac" value="no"> No</label>
       </div>
-      <div class="fbox" data-box="sac" hidden></div>
     </fieldset>
 
     <fieldset><legend>Material POP o publicitario</legend>
@@ -170,7 +169,6 @@ button,.btn{min-height:44px;border:0;border-radius:999px;padding:0 22px;font-wei
         <label class="check"><input type="radio" name="pop" value="si"> Actualizado</label>
         <label class="check"><input type="radio" name="pop" value="no"> No actualizado</label>
       </div>
-      <div class="fbox" data-box="pop" hidden></div>
     </fieldset>
 
     <fieldset><legend>Café y alimentos</legend>
@@ -432,7 +430,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const PORT=[["Gaseosas",["2.5 L","1.75 L","1.25 L","350 ml","250 ml"]],["Jugos Hit",["500 ml","Litro","PET 300 ml"]],["Hidratantes",["Gatorade","Gatorlit","Squash"]],["Energizantes Speed Max",["310 ml","250 ml"]],["Aguas",["PET 600 ml","PET 300 ml","PET litro"]]];
 const PRODS=PORT.flatMap(([g,l])=>l.map(i=>g+" "+i));
 let db=null,assets=null,datos=[],editando=null,borrarId=null,sede="Zarzal",calif=0;
-const F={activo:{g:[],n:[]},exhib:{g:[],n:[]},sac:{g:[],n:[]},pop:{g:[],n:[]}}; // g: ids subidos, n: {blob,url} pendientes
+const F={activo:{g:[],n:[]},exhib:{g:[],n:[]}}; // g: ids subidos, n: {blob,url} pendientes
 const nuevoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const hoy=()=>{const h=new Date();return h.getFullYear()+"-"+String(h.getMonth()+1).padStart(2,"0")+"-"+String(h.getDate()).padStart(2,"0");};
 const fotoUrl=id=>window.fotoPublica(id);
@@ -448,7 +446,7 @@ const popVal=()=>document.querySelector("[name=pop]:checked")?.value||"";
 const exhibVal=()=>document.querySelector("[name=exhib]:checked")?.value||"";
 const sacVal=()=>document.querySelector("[name=sac]:checked")?.value||"";
 const activoVal=()=>document.querySelector("[name=activo]:checked")?.value||"";
-const conFoto={activo:()=>!!activoVal(),exhib:()=>!!exhibVal(),sac:()=>!!sacVal(),pop:()=>!!popVal()};
+const conFoto={activo:()=>!!activoVal(),exhib:()=>!!exhibVal()};
 
 const aviso=(t,ok)=>{$("msg").style.color=ok?"var(--azul-t)":"var(--rojo)";$("msg").textContent=t;clearTimeout(aviso.t);aviso.t=setTimeout(()=>$("msg").textContent="",3500)};
 
@@ -460,7 +458,7 @@ const pintarEstrellas=()=>{$("estrellas").innerHTML=[1,2,3,4,5].map(n=>`<button 
 $("estrellas").addEventListener("click",e=>{const n=+e.target.dataset.st;if(n){calif=calif===n?0:n;pintarEstrellas();}});
 pintarEstrellas();
 
-for(const k of ["activo","exhib","sac","pop"]){
+for(const k of ["activo","exhib"]){
   const box=document.querySelector(`[data-box=${k}]`);
   box.innerHTML=`<div class="acc" style="margin:0"><label class="btn rojo" for="f_${k}" style="color:#fff;margin:0">Tomar foto</label><label class="btn linea" for="g_${k}" style="margin:0">Galería o archivos</label></div><input type="file" id="f_${k}" accept="image/*" capture="environment" multiple><input type="file" id="g_${k}" accept="image/*" multiple><p class="nota fnota">Toma fotos con la cámara o elígelas de la galería (en el PC, de tus archivos). Se suben al guardar.</p><div class="fotos" id="fotos_${k}"></div>`;
   document.querySelectorAll("[name="+k+"]").forEach(x=>x.addEventListener("change",()=>box.hidden=!conFoto[k]()));
@@ -736,8 +734,9 @@ $("form").addEventListener("submit",async e=>{
   $("guardar").disabled=true;
   try{
     let i=0;const subir=async k=>{if(!conFoto[k]())return[];const ids=[...F[k].g];for(const f of F[k].n){aviso(`Subiendo foto ${++i} de ${pend}…`,true);ids.push((await assets.upload(f.blob)).id);}return ids;};
-    r.fotos=await subir("activo");r.fotosExhib=await subir("exhib");r.fotosSac=await subir("sac");r.fotosPop=await subir("pop");
+    r.fotos=await subir("activo");r.fotosExhib=await subir("exhib");
     const viejo=editando?datos.find(d=>d.id===editando):null,ahora=Date.now();
+    r.fotosSac=viejo?.fotosSac||[];r.fotosPop=viejo?.fotosPop||[];
     await db.doc("clientes/"+id).set({...r,creado:viejo?creadoDe(viejo)||ahora:ahora,actualizado:ahora});
     aviso(editando?"Visita actualizada":"Visita guardada",true); limpiar();
   }catch(err){aviso("No se pudo guardar: "+(err?.message||"sin permiso"));}
@@ -755,7 +754,7 @@ $("cuerpo").addEventListener("click",e=>{
     document.querySelectorAll(".cant").forEach(c=>{const v=(d.cantidades||{})[c.dataset.c];if(v!==undefined&&!c.hidden)c.value=v;});
     $("wsp").checked=!!d.wsp;$("app").checked=!!d.app;calif=d.calif||0;pintarEstrellas();
     document.querySelectorAll("[name=activo]").forEach(x=>x.checked=x.value===(d.activoResp||(d.activo?"si":"")));document.querySelectorAll("[name=exhib]").forEach(x=>x.checked=x.value===(d.exhibResp||(d.exhib?"si":"")));document.querySelectorAll("[name=cafe]").forEach(x=>x.checked=x.value===(d.cafe||""));document.querySelectorAll("[name=alim]").forEach(x=>x.checked=x.value===(d.alimentos||""));document.querySelectorAll("[name=sac]").forEach(x=>x.checked=x.value===(d.sacResp||""));document.querySelectorAll("[name=pop]").forEach(x=>x.checked=x.value===d.pop);
-    for(const [k,f] of [["activo","fotos"],["exhib","fotosExhib"],["sac","fotosSac"],["pop","fotosPop"]]){document.querySelector(`[data-box=${k}]`).hidden=!conFoto[k]();F[k].g=[...(d[f]||[])];pintarFotos(k);}
+    for(const [k,f] of [["activo","fotos"],["exhib","fotosExhib"]]){document.querySelector(`[data-box=${k}]`).hidden=!conFoto[k]();F[k].g=[...(d[f]||[])];pintarFotos(k);}
     editando=ed;$("guardar").textContent="Actualizar";$("tit").textContent="Editar visita conjunta";$("cancelar").hidden=false;
     window.scrollTo({top:0,behavior:"smooth"});$("codigo").focus();}
   if(bo){const d=datos.find(x=>x.id===bo);borrarId=bo;$("dlgTxt").textContent=`¿Borrar la visita de ${d?.codigo||""} del ${d?fechaDe(d):""}? No se puede deshacer.`;$("dlg").showModal();}
